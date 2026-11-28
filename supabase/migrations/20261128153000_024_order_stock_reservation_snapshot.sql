@@ -35,6 +35,7 @@ DECLARE
   v_unit integer;
   v_made_to_order boolean;
   v_track_stock boolean;
+  v_reserve_from_variant boolean;
   v_subtotal integer := 0;
   v_rate record;
   v_order_id uuid;
@@ -163,9 +164,26 @@ BEGIN
     END IF;
 
     v_track_stock := NOT v_made_to_order;
+    v_reserve_from_variant := false;
     IF v_track_stock THEN
-      IF coalesce(v_variant.stock_quantity, v_product.stock_quantity) < v_qty THEN
-        RAISE EXCEPTION 'STOCK_INSUFFISANT';
+      -- A variant with no stock quantity inherits the parent product stock.
+      -- Validate and decrement the same row; never validate the parent and
+      -- then subtract from a NULL variant stock column.
+      IF v_variant_id IS NOT NULL AND v_variant.stock_quantity IS NOT NULL THEN
+        IF v_variant.stock_quantity < v_qty THEN
+          RAISE EXCEPTION 'STOCK_INSUFFISANT';
+        END IF;
+        v_reserve_from_variant := true;
+        UPDATE product_variants
+        SET stock_quantity = stock_quantity - v_qty
+        WHERE id = v_variant_id;
+      ELSE
+        IF v_product.stock_quantity < v_qty THEN
+          RAISE EXCEPTION 'STOCK_INSUFFISANT';
+        END IF;
+        UPDATE products
+        SET stock_quantity = stock_quantity - v_qty
+        WHERE id = v_product.id;
       END IF;
     END IF;
 
@@ -179,7 +197,8 @@ BEGIN
       'unit_price_dzd', v_unit,
       'quantity', v_qty,
       'line_total_dzd', v_unit * v_qty,
-      'track_stock', v_track_stock
+      'track_stock', v_track_stock,
+      'stock_from_variant', v_reserve_from_variant
     );
   END LOOP;
 
@@ -235,23 +254,10 @@ BEGIN
       (v_line.value->>'quantity')::integer,
       (v_line.value->>'line_total_dzd')::integer,
       (v_line.value->>'track_stock')::boolean,
-      (v_line.value->>'track_stock')::boolean
-        AND nullif(v_line.value->>'variant_id', '') IS NOT NULL
+      (v_line.value->>'stock_from_variant')::boolean
     );
-
-    IF (v_line.value->>'track_stock')::boolean THEN
-      -- Le stock décrémenté est exactement celui qui a été vérifié : la variante
-      -- si la ligne en porte une, sinon le produit. Jamais les deux.
-      IF nullif(v_line.value->>'variant_id', '') IS NOT NULL THEN
-        UPDATE product_variants
-        SET stock_quantity = stock_quantity - (v_line.value->>'quantity')::integer
-        WHERE id = (v_line.value->>'variant_id')::uuid;
-      ELSE
-        UPDATE products
-        SET stock_quantity = stock_quantity - (v_line.value->>'quantity')::integer
-        WHERE id = (v_line.value->>'product_id')::uuid;
-      END IF;
-    END IF;
+    -- Stock was reserved in pass 1 while the corresponding rows were locked.
+    -- Keeping pass 2 insert-only prevents duplicate cart lines from overselling.
   END LOOP;
 
   INSERT INTO order_status_history (order_id, from_status, to_status, actor)

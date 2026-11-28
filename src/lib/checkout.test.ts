@@ -55,6 +55,8 @@ describe('orderErrorMessage', () => {
     expect(orderErrorMessage('COMMANDE_NON_LIVREE', 'Erreur')).toContain('livrée')
     expect(orderErrorMessage('TYPE_FICHIER_INVALIDE', 'Erreur')).toContain('extension')
     expect(orderErrorMessage('TAILLE_FICHIER_INVALIDE', 'Erreur')).toContain('taille')
+    expect(orderErrorMessage('TROP_DE_COMMANDES', 'Erreur')).toContain('commandes')
+    expect(orderErrorMessage('TROP_DEMANDES', 'Erreur')).toContain('demandes')
   })
 
   it('retourne le message de repli pour un code inconnu ou absent', () => {

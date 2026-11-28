@@ -246,6 +246,7 @@ or changing production data.
 - The admin sidebar request badge now survives transient refresh failures and stale overlapping responses. It counts all new/reviewing custom requests, including the manual requests that intentionally have no automatic estimate.
 - Custom-request attachment removal now catches rejected Storage requests and keeps the attachment visible until removal is confirmed.
 - Unknown nested routes inside the owner area and storefront now redirect to a valid section entry instead of rendering an empty layout.
+- The SEO generator previously exited successfully when Supabase credentials or the public site URL were missing. On Vercel this could publish a build without the generated HTML files targeted by the SEO rewrites, or a storefront that only displays its missing-configuration notice. Vercel production builds now fail fast when required Supabase/site URL configuration is absent; local unconfigured builds still skip dynamic SEO generation for development.
 - The public information page now has loading, error and retry states; external social links are restricted to HTTP(S) URLs.
 - Non-submit buttons in the reviewed navigation, category, product-editing and catalogue controls now explicitly declare `type="button"`, avoiding accidental form submission defaults.
 - The owner sidebar's background request count refresh and the public information-page settings load no longer create unhandled promise rejections when the network is interrupted.

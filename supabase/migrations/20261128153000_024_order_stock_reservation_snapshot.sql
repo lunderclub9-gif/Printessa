@@ -364,5 +364,5 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.create_guest_order(jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.create_guest_order(jsonb) TO anon, authenticated;
 
-REVOKE EXECUTE ON FUNCTION public.set_order_status(uuid, text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.set_order_status(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.set_order_status(uuid, text) TO authenticated;

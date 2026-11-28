@@ -207,7 +207,7 @@ export default function ProductDetailPage() {
   }
 
   useEffect(() => {
-    if (!product) return
+    if (!product?.id) return
     if (matchedVariant?.image_url) {
       setActiveImage(matchedVariant.image_url)
       setMediaMode('photos')

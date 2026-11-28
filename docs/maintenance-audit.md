@@ -315,3 +315,5 @@ No production database was modified by this source change. The tracking implemen
 unapplied 027 draft has been consolidated into 023, and the superseded 027 file was removed.
 This consolidation is safe for this draft branch because these forward migrations have not been
 applied to any database; do not repeat this operation after deployment.
+
+- Additional orphan-object cleanup: migration 023 now drops `public.tracking_attempts`, the legacy rate-limit table created in migration 005. The final `track_order()` uses `tracking_rate_limits`; inspection of the full migration chain found no later references to `tracking_attempts`. This removes only ephemeral throttle counters, not orders or customer data.

@@ -432,7 +432,7 @@ SET search_path = public
 AS $$
 DECLARE
   v_number text := upper(btrim(coalesce(p_order_number, '')));
-  v_phone text := right(regexp_replace(coalesce(p_phone, ''), '\\D', '', 'g'), 9);
+  v_phone text := right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 9);
   v_attempts integer;
   v_result jsonb;
   v_order_exists boolean;
@@ -470,7 +470,7 @@ BEGIN
   INTO v_result
   FROM public.orders o
   WHERE o.order_number = v_number
-    AND right(regexp_replace(o.phone, '\\D', '', 'g'), 9) = v_phone;
+    AND right(regexp_replace(o.phone, '\D', '', 'g'), 9) = v_phone;
 
   IF v_result IS NULL THEN
     -- Unknown order numbers are not stored, preventing arbitrary-row growth.

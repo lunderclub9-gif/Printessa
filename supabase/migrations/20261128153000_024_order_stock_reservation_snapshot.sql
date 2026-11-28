@@ -10,7 +10,7 @@ CREATE OR REPLACE FUNCTION public.create_guest_order(p_payload jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_key text := nullif(btrim(coalesce(p_payload->>'idempotency_key', '')), '');
@@ -285,7 +285,7 @@ CREATE OR REPLACE FUNCTION public.set_order_status(p_order_id uuid, p_status tex
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_order orders%ROWTYPE;

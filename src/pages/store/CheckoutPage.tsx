@@ -56,7 +56,7 @@ export default function CheckoutPage() {
   const idempotencyKey = useRef<string>(
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
       ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+      : `${Date.now()}-${Math.random().toString(36).slice(2).padEnd(16, '0')}`
   )
 
   useEffect(() => {

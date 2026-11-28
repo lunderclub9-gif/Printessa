@@ -48,6 +48,9 @@ BEGIN
   IF v_key IS NULL THEN
     RAISE EXCEPTION 'CLE_IDEMPOTENCE_MANQUANTE';
   END IF;
+  IF v_key !~ '^[A-Za-z0-9_-]{20,64}$' THEN
+    RAISE EXCEPTION 'CLE_IDEMPOTENCE_INVALIDE';
+  END IF;
 
   -- Serialise retries of the same submission (double-click, network retry).
   PERFORM pg_advisory_xact_lock(hashtextextended(v_key, 0));

@@ -37,11 +37,10 @@ BEGIN
 
   -- Helpers internes : retirer l'accès API et fixer leur search_path.
   FOR v_function IN
-    SELECT p.oid::regprocedure AS signature
+    SELECT p.oid::regprocedure AS signature, p.prosecdef AS is_security_definer
     FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
-      AND NOT p.prosecdef
       AND p.proname = ANY (ARRAY[
         'manufacturing_calculate_full',
         'customer_quote_breakdown',
@@ -59,13 +58,15 @@ BEGIN
       'REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated',
       v_function.signature
     );
-    EXECUTE format(
-      'ALTER FUNCTION %s SET search_path = pg_catalog, public, pg_temp',
-      v_function.signature
-    );
+    IF NOT v_function.is_security_definer THEN
+      EXECUTE format(
+        'ALTER FUNCTION %s SET search_path = pg_catalog, public, pg_temp',
+        v_function.signature
+      );
+    END IF;
   END LOOP;
 END;
-$$;
+$;
 
 -- Apply the same safe path to every SECURITY DEFINER function in the exposed
 -- public schema, including guest RPCs and the is_owner() policy helper.

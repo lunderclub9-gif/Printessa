@@ -320,7 +320,7 @@ export default function ProductDetailPage() {
               <Viewer3D src={modelSrc} poster={activeImage ?? undefined} alt={product.name} />
             ) : (
               <div className="flex aspect-square items-center justify-center rounded-xl border border-charcoal-400/15 bg-charcoal-800">
-                {modelLoading ? <Loader2 className="h-8 w-8 animate-spin text-brand-red" /> : <p role="status" className="px-6 text-center text-sm text-charcoal-400">Le modèle 3D n’est pas disponible pour le moment.</p>}
+                {modelLoading ? <Loader2 className="h-8 w-8 animate-spin text-brand-red" /> : <p role="status" className="px-6 text-center text-sm text-charcoal-400">{modelLoadError ? 'Impossible de charger le modèle 3D. Réessayez plus tard.' : 'Le modèle 3D n’est pas disponible pour le moment.'}</p>}
               </div>
             )
           ) : activeImage ? (
@@ -339,7 +339,7 @@ export default function ProductDetailPage() {
               <Viewer3D src={modelSrc} alt={product.name} />
             ) : (
               <div className="flex aspect-square items-center justify-center rounded-xl border border-charcoal-400/15 bg-charcoal-800">
-                {modelLoading ? <Loader2 className="h-8 w-8 animate-spin text-brand-red" /> : <p role="status" className="px-6 text-center text-sm text-charcoal-400">Le modèle 3D n’est pas disponible pour le moment.</p>}
+                {modelLoading ? <Loader2 className="h-8 w-8 animate-spin text-brand-red" /> : <p role="status" className="px-6 text-center text-sm text-charcoal-400">{modelLoadError ? 'Impossible de charger le modèle 3D. Réessayez plus tard.' : 'Le modèle 3D n’est pas disponible pour le moment.'}</p>}
               </div>
             )
           ) : (

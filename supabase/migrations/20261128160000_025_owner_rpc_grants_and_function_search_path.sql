@@ -32,6 +32,10 @@ BEGIN
       'REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon',
       v_function.signature
     );
+    EXECUTE format(
+      'ALTER FUNCTION %s SET search_path = pg_catalog, public, pg_temp',
+      v_function.signature
+    );
   END LOOP;
 
   -- These are internal calculation/trigger helpers, not browser RPCs.
@@ -52,6 +56,10 @@ BEGIN
   LOOP
     EXECUTE format(
       'REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated',
+      v_function.signature
+    );
+    EXECUTE format(
+      'ALTER FUNCTION %s SET search_path = pg_catalog, public, pg_temp',
       v_function.signature
     );
   END LOOP;

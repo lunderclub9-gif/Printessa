@@ -12,6 +12,7 @@ import { formatDzd } from '@/lib/format'
 import Viewer3D from '@/components/Viewer3D'
 import { useCart } from '@/lib/cart'
 import { setPageSeo } from '@/lib/seo'
+import { storageObjectPath } from '@/lib/media'
 
 export default function ProductDetailPage() {
   const { slug } = useParams()
@@ -24,6 +25,9 @@ export default function ProductDetailPage() {
   const [reloadKey, setReloadKey] = useState(0)
   const [activeImage, setActiveImage] = useState<string | null>(null)
   const [mediaMode, setMediaMode] = useState<'photos' | '3d'>('photos')
+  const [modelSrc, setModelSrc] = useState<string | null>(null)
+  const [modelLoading, setModelLoading] = useState(false)
+  const [modelLoadError, setModelLoadError] = useState(false)
   const [imageFullscreen, setImageFullscreen] = useState(false)
   const [selectedColor, setSelectedColor] = useState<string | null>(null)
   const [selection, setSelection] = useState<Record<string, string>>({})
@@ -106,6 +110,44 @@ export default function ProductDetailPage() {
       active = false
     }
   }, [slug, reloadKey])
+
+  useEffect(() => {
+    let active = true
+    setModelSrc(null)
+    setModelLoadError(false)
+
+    if (!product?.model_url) {
+      setModelLoading(false)
+      return
+    }
+
+    const path = storageObjectPath(product.model_url, 'product-models')
+    if (!path) {
+      setModelLoading(false)
+      setModelLoadError(true)
+      return
+    }
+
+    setModelLoading(true)
+    const loadSignedModel = async () => {
+      try {
+        const { data, error } = await supabase.storage
+          .from('product-models')
+          .createSignedUrl(path, 60 * 60)
+        if (error || !data?.signedUrl) throw error ?? new Error('Signed model URL unavailable')
+        if (active) setModelSrc(data.signedUrl)
+      } catch {
+        if (active) setModelLoadError(true)
+      } finally {
+        if (active) setModelLoading(false)
+      }
+    }
+    void loadSignedModel()
+
+    return () => {
+      active = false
+    }
+  }, [product?.id, product?.model_url])
 
   useEffect(() => {
     if (!product) return
@@ -274,7 +316,13 @@ export default function ProductDetailPage() {
           )}
 
           {mediaMode === '3d' && product.model_url ? (
-            <Viewer3D src={product.model_url} poster={activeImage ?? undefined} alt={product.name} />
+            modelSrc ? (
+              <Viewer3D src={modelSrc} poster={activeImage ?? undefined} alt={product.name} />
+            ) : (
+              <div className="flex aspect-square items-center justify-center rounded-xl border border-charcoal-400/15 bg-charcoal-800">
+                {modelLoading ? <Loader2 className="h-8 w-8 animate-spin text-brand-red" /> : <p role="status" className="px-6 text-center text-sm text-charcoal-400">Le modèle 3D n’est pas disponible pour le moment.</p>}
+              </div>
+            )
           ) : activeImage ? (
             <div className="group relative aspect-square overflow-hidden rounded-xl border border-charcoal-400/15 bg-charcoal-800">
               <img src={activeImage} alt={product.name} className="h-full w-full object-contain" />
@@ -287,7 +335,13 @@ export default function ProductDetailPage() {
               <button type="button" onClick={() => setImageFullscreen(true)} className="absolute bottom-3 right-3 rounded-lg bg-black/65 p-2 text-white" aria-label="Agrandir la photo"><Maximize2 className="h-4 w-4" /></button>
             </div>
           ) : product.model_url ? (
-            <Viewer3D src={product.model_url} alt={product.name} />
+            modelSrc ? (
+              <Viewer3D src={modelSrc} alt={product.name} />
+            ) : (
+              <div className="flex aspect-square items-center justify-center rounded-xl border border-charcoal-400/15 bg-charcoal-800">
+                {modelLoading ? <Loader2 className="h-8 w-8 animate-spin text-brand-red" /> : <p role="status" className="px-6 text-center text-sm text-charcoal-400">Le modèle 3D n’est pas disponible pour le moment.</p>}
+              </div>
+            )
           ) : (
             <div className="flex aspect-square items-center justify-center rounded-xl border border-charcoal-400/15 bg-charcoal-800">
               <Package className="h-12 w-12 text-charcoal-600" />

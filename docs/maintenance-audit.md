@@ -198,14 +198,21 @@ or changing production data.
   grants and sequence privileges can be tightened in a tested forward migration without removing
   guest checkout. No production grants were changed. See
   `docs/production-database-audit.md` for the exact ACL evidence and safe remediation plan.
-- Guest `create_guest_order` and `create_custom_request` RPCs are public and rely on idempotency
-  keys but have no attempt/rate limit or phone verification. New keys bypass idempotency, so fake
-  COD orders can reserve stock and custom requests can spam the owner queue. A server-verified
-  abuse-control design is required before public launch.
-- The private custom-request Storage bucket also permits unrestricted anonymous INSERTs by bucket
-  ID alone. Its client-side 10-file limit is bypassable; a read-only inventory found 10 unreferenced
-  objects older than seven days. They were not deleted. The upload flow needs server-verifiable
-  sessions/abuse controls and a safe orphan-retention policy before launch.
+- Guest COD orders and custom requests now have conservative per-phone server-side limits,
+  serialized with advisory locks. This reduces repeated submissions from one number but is not
+  IP/device-based bot protection; an attacker can rotate phone numbers. Add a trusted challenge or
+  edge-layer rate limit before a high-traffic public launch.
+- The private custom-request Storage bucket now limits each idempotency-key folder to 10 objects,
+  validates the path belongs to the submitted request, and records the actual Storage MIME/size
+  rather than trusting browser metadata. This closes cross-request path attachment and simple
+  per-folder quota bypasses, but it is not a global/IP upload rate limit. A safe orphan-retention
+  policy is still required.
+- Product 3D models are now stored in a private bucket. Anonymous signed-URL reads are allowed
+  only when the model is referenced by a published product; the owner retains access to draft
+  models. The storefront now resolves temporary signed URLs before rendering.
+- The internal order-number sequence function is no longer executable by anon/authenticated API
+  roles. Tracking now counts failed attempts only, serializes checks per order number, and does not
+  store arbitrary unknown order numbers.
 - A live policy comparison also identified 11 provably redundant owner SELECT policies that
   duplicate existing `FOR ALL` owner policies with the same role and predicate. They can be
   removed in a forward migration after isolated RLS regression tests; no production policies were
@@ -240,6 +247,14 @@ or changing production data.
 - Non-submit buttons in the reviewed navigation, category, product-editing and catalogue controls now explicitly declare `type="button"`, avoiding accidental form submission defaults.
 - The owner sidebar's background request count refresh and the public information-page settings load no longer create unhandled promise rejections when the network is interrupted.
 - Latest successful CI on the then-current maintenance head `95f0e72c703a5b56e3ca8ea8734b6500d1146357`: lint, typecheck, unit tests and production build passed; npm audit reported zero vulnerabilities. This verification applies to that commit only; newer changes must pass CI again.
+
+## Latest server-side security work
+
+- Migration 021: bind custom-request uploads to the request idempotency key, cap each upload folder at 10 objects, validate filename/extension and compare the submitted metadata against Storage's actual MIME type and size. Restrict the upload policy to the expected object path shape. Revoke direct API execution of `next_order_number()`.
+- Migration 022: make `product-models` private. Public signed reads are limited by RLS to objects referenced by published products; owner reads remain available. The storefront requests a one-hour signed URL for 3D previews.
+- Migration 023: serialize guest orders by normalized phone and cap to five COD orders per phone per ten minutes; cap custom requests to five per phone per hour. Tracking counts failed attempts rather than successful page refreshes and avoids writing arbitrary unknown order numbers.
+- These migrations are drafts on the maintenance branch only. They have not been applied to any database. SQL/RLS/Storage behavior still needs execution against a disposable Supabase project before production use.
+- Rate limits are per phone, not per IP/device. They are abuse friction, not a complete CAPTCHA/bot defense. Orphan-upload cleanup and a trusted edge-level rate limit remain open.
 
 ## Guardrails
 

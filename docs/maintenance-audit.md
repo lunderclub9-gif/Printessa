@@ -6,8 +6,8 @@ or changing production data.
 
 ## Confirmed repository findings
 
-- The repository contains 27 Supabase migration files: 20 historical migrations (001–020)
-  and seven forward hardening migrations (021–027). The duplicate timestamp previously shared
+- The repository contains 26 Supabase migration files: 20 historical migrations (001–020)
+  and six forward hardening migrations (021–026). The duplicate timestamp previously shared
   by 014 and 016 has been corrected in this branch: migration 016 now uses
   `20261122124500`, placing it after 015 (`20261122123000`) and before 017
   (`20261122130000`). The SQL body is unchanged. This source rename does not authorize
@@ -141,8 +141,8 @@ or changing production data.
 
 ## Migration deployment blockers
 
-- The source-level duplicate version identifier has been fixed on this branch. The 27
-  migration files now have 27 unique 14-digit versions in chronological filename order.
+- The source-level duplicate version identifier has been fixed on this branch. The 26
+  migration files now have 26 unique 14-digit versions in chronological filename order.
   Migration 016 was renamed from `20261122120000_016_...` to
   `20261122124500_016_...`; its SQL contents were not changed. The database-history mismatch
   remains a separate deployment blocker, so do not push these migrations to any existing database
@@ -254,13 +254,13 @@ or changing production data.
 - The public information page now has loading, error and retry states; external social links are restricted to HTTP(S) URLs.
 - Non-submit buttons in the reviewed navigation, category, product-editing and catalogue controls now explicitly declare `type="button"`, avoiding accidental form submission defaults.
 - The owner sidebar's background request count refresh and the public information-page settings load no longer create unhandled promise rejections when the network is interrupted.
-- Latest successful full CI on maintenance commit `2a4b1508f5f742660749554352537e0aa26cc208`: migration-version report, dependency security gate, lint, typecheck, unit tests and production build passed; npm audit reported zero vulnerabilities. This run includes migrations 021–027, the tracking counter correction, inventory deletion guards and Vercel configuration validation; it does not execute SQL against PostgreSQL.
+- Latest successful full CI on maintenance commit `2a4b1508f5f742660749554352537e0aa26cc208`: migration-version report, dependency security gate, lint, typecheck, unit tests and production build passed; npm audit reported zero vulnerabilities. This earlier run included the then-current migrations 021–027; the later consolidation of tracking logic has not yet been validated by CI. GitHub CI does not execute SQL against PostgreSQL.
 
 ## Latest server-side security work
 
 - Migration 021: bind custom-request uploads to the request idempotency key, cap each upload folder at 10 objects, validate filename/extension and compare them with Storage MIME/size metadata. This metadata is not proof of file bytes; server-side content inspection remains open. Restrict the upload policy to the expected object path shape. Revoke direct API execution of `next_order_number()`.
 - Migration 022: make `product-models` private. Public signed reads are limited by RLS to objects referenced by published products; owner reads remain available. The storefront requests a one-hour signed URL for 3D previews.
-- Migration 023: serialize guest orders by normalized phone and cap to five COD orders per phone per ten minutes; cap custom requests to five per phone per hour. Its original tracking-attempt insert was rolled back with the raised lookup exception, so the intended counter did not persist reliably. Migration 027 replaces that path with a phone-keyed counter table and returns a generic empty result on failed lookups so the increment commits.
+- Migration 023: adds the orders-by-phone index and the final phone-keyed tracking counter. Failed/malformed tracking lookups return NULL rather than raising an exception, so the counter commits. The guest COD limit (five orders per phone per ten minutes) is enforced by the final create_guest_order() definition in migration 024; custom-request limits are in 021.
 - Migration 024: persist whether each order line actually reserved stock, and whether that reservation came from a variant. Validation and decrement now target the same stock row; variants with a NULL stock override inherit the parent product stock. Reservation occurs while product/variant rows are locked, preventing duplicate cart lines from overselling. Missing delivery quotes are rejected before order creation. Cancellation restores the original stock source even if the owner later changes the made-to-order setting; deleted variants are not credited to the parent product. Legacy rows retain a best-effort fallback because their original reservation state was not stored. The storefront availability checks now use the same inherited-stock rule.
 - These migrations are drafts on the maintenance branch only. They have not been applied to any database. SQL/RLS/Storage behavior still needs execution against a disposable Supabase project before production use.
 - Rate limits are per phone, not per IP/device. They are abuse friction, not a complete CAPTCHA/bot defense. Orphan-upload cleanup and a trusted edge-level rate limit remain open.
@@ -268,8 +268,8 @@ or changing production data.
 
 - Migration 025: remove anonymous EXECUTE grants from owner-only order, quote, request-deletion and owner-event RPCs while retaining authenticated execution for their internal owner checks. Revoke API-role execution from internal calculation/trigger helpers and pin `search_path` to `pg_catalog, public, pg_temp` for every existing SECURITY DEFINER function in the exposed `public` schema. The explicit anon revoke for `set_order_status` is also included in migration 024.
 - Migration 026: a database trigger blocks deletion of a product or variant while any pending, confirmed or shipped order still references it. This preserves the inventory row needed for later cancellation/restoration; the admin UI now explains the block instead of showing a generic deletion error.
-- Migration 027: persist failed order-tracking attempts in a separate phone-keyed aggregate table. Failed lookups return an empty JSON result rather than raising an exception, ensuring PostgreSQL commits the counter; after eight failures in 15 minutes, subsequent lookups return the same generic not-found result until the window expires.
-- Follow-up tracking review found two defects in the original attempt limiter: unknown order numbers were not counted, and inserting an attempt immediately before raising a PostgreSQL exception rolled the insert back. Migration 027 adds one aggregated row per phone-derived key, counts malformed/incorrect order lookups, enforces eight failures per 15-minute window, and returns NULL for invalid lookups so the counter commits. The storefront already maps an empty result to its generic not-found message. The raw phone is not stored.
+- Migration 023 now contains the final persistent phone-keyed tracking counter. Failed lookups return NULL rather than raising an exception, ensuring PostgreSQL commits the counter; after eight failures in 15 minutes, subsequent lookups return the same generic not-found result until the window expires.
+- Follow-up tracking review found two defects in the original attempt limiter: unknown order numbers were not counted, and inserting an attempt immediately before raising a PostgreSQL exception rolled the insert back. The final implementation is now consolidated into migration 023: one aggregate row per phone-derived key, malformed/incorrect lookups counted, eight failures per 15-minute window, and NULL returned for invalid lookups so the counter commits. The storefront already maps an empty result to its generic not-found message. The raw phone is not stored.
 - Follow-up inventory review found that a variant with a NULL stock override could be validated against parent stock but decremented on the NULL variant row. The checkout SQL and catalogue/product detail now consistently inherit parent stock, and stock is decremented under row locks before order items are inserted (the transaction rolls back if later validation fails).
 - These changes remain draft SQL/source changes. No SQL migration has been applied to a database; validate the complete chain, grants, RLS, Storage behavior and trigger paths on a disposable Printessa Supabase project first.
 
@@ -294,26 +294,24 @@ Its SQL body is byte-for-byte unchanged. The resulting order is 014 (12:00), 015
 reconcile or alter any database migration history. Existing databases must be checked before
 running `supabase db push`, because they may have recorded the old version identifier.
 
-## Forward migrations 021–027 — purpose
+## Forward migrations 021–026 — purpose
 
 - 021: binds guest-upload paths to an idempotency key, enforces a per-request file cap and
   metadata/extension checks, adds a per-phone custom-request limit, and removes direct API access
   to the internal order-number sequence helper.
 - 022: makes product 3D models private and grants signed-link access only for published products
   to guests, while preserving owner access to draft models.
-- 023: adds a server-side per-phone limit for guest COD order creation and an initial tracking
-  attempt-limit design. The tracking counter design in this migration was superseded by 027.
+- 023: adds the phone-keyed tracking counter and final tracking RPC. Failed and malformed lookups count toward an eight-attempt, 15-minute window; the counter persists because failed lookups return NULL instead of raising. The orders-by-phone index supports the COD limit in 024.
 - 024: snapshots whether stock was reserved from a product or variant when an order is created,
   so cancellation restores stock to the correct source even if product settings later change.
 - 025: reduces API execution privileges for owner-only/internal RPCs and pins safe
   `search_path` values on SECURITY DEFINER functions.
 - 026: prevents deleting products/variants still referenced by active orders, protecting later
   cancellation and stock restoration.
-- 027: replaces the ineffective transaction-rolled-back tracking attempt insert with a persistent
-  per-phone aggregate limiter; failed and unknown-order lookups count toward an eight-attempt,
-  15-minute window.
 
-All seven are forward migrations and remain untested against a dedicated Printessa database.
-No production database was modified by this source change. Migration 023's tracking portion is
-historical and superseded by 027; it remains in the chain because migration files are immutable
-once a database may have applied them.
+
+All six are forward migrations and remain untested against a dedicated Printessa database.
+No production database was modified by this source change. The tracking implementation from the
+unapplied 027 draft has been consolidated into 023, and the superseded 027 file was removed.
+This consolidation is safe for this draft branch because these forward migrations have not been
+applied to any database; do not repeat this operation after deployment.

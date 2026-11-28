@@ -146,7 +146,8 @@ BEGIN
     IF v_variant_id IS NOT NULL THEN
       SELECT * INTO v_variant
       FROM product_variants
-      WHERE id = v_variant_id AND product_id = v_product.id AND is_active;
+      WHERE id = v_variant_id AND product_id = v_product.id AND is_active
+      FOR UPDATE;
       IF NOT FOUND THEN
         RAISE EXCEPTION 'VARIANTE_INDISPONIBLE';
       END IF;

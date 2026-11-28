@@ -49,7 +49,7 @@ and the actual migration contents; do not attempt to push or mark either version
 ## Read-only live-schema spot check — 2026-11-28
 
 A follow-up `information_schema.columns` query confirmed that the live schema is mixed rather
-than a clean match for either the 20-file repository history or the two remote migration records:
+than a clean match for the 20-file historical set, six draft forward migrations or the two remote migration records:
 
 | Object | Live observation |
 |---|---|

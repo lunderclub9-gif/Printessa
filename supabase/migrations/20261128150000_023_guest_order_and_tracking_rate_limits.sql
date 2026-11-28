@@ -284,7 +284,9 @@ BEGIN
   WHERE order_number = v_number AND created_at > now() - interval '15 minutes';
 
   IF v_attempts >= 8 THEN
-    RAISE EXCEPTION 'TROP_DE_TENTATIVES';
+    -- Use the same public error as an unknown order number to avoid exposing
+    -- whether a sequential order number exists through the rate-limit response.
+    RAISE EXCEPTION 'COMMANDE_INTROUVABLE';
   END IF;
 
   SELECT EXISTS (

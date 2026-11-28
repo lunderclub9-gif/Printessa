@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { useAdminConfirm } from '@/components/admin/AdminConfirmProvider'
+import ProductCostCard from '@/components/admin/ProductCostCard'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Save, Loader2, Upload, X, Star, Plus, Trash2 } from 'lucide-react'
 import {
@@ -1634,6 +1635,8 @@ export default function AdminProductEdit() {
             )}
             {isNew && <p className="text-xs text-charcoal-500">Enregistrez le produit pour pouvoir ajouter un modèle 3D.</p>}
           </div>
+
+          {!isNew && id && <ProductCostCard productId={id} />}
 
           <button type="button" onClick={() => handleSave()} disabled={saving} className="btn-primary w-full">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}

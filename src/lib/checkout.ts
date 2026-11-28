@@ -21,6 +21,20 @@ export const DELIVERY_METHOD_LABELS: Record<string, string> = {
   stopdesk: 'Point relais / Stop Desk',
 }
 
+export function buildOrderNote(
+  customerNote: string,
+  items: { name: string; selectedColor?: string | null }[]
+): string | null {
+  const colorNotes = items
+    .filter((item) => item.selectedColor)
+    .map((item) => `- ${item.name} : ${item.selectedColor}`)
+  const note = [
+    customerNote.trim(),
+    colorNotes.length ? `Couleurs sélectionnées :\n${colorNotes.join('\n')}` : '',
+  ].filter(Boolean).join('\n\n')
+  return note || null
+}
+
 /** Normalise un numéro algérien vers 0X XX XX XX XX. */
 export function normalizeAlgerianPhone(input: string): string | null {
   let digits = input.replace(/\D/g, '')
@@ -51,9 +65,16 @@ const RPC_MESSAGES: Record<string, string> = {
   VARIANTE_INDISPONIBLE: "La variante choisie n'est plus disponible.",
   COMMANDE_INTROUVABLE: 'Aucune commande ne correspond à ces informations.',
   TROP_DE_TENTATIVES: 'Trop de tentatives. Réessayez dans quelques minutes.',
+  TROP_DE_COMMANDES: 'Trop de commandes ont été envoyées depuis ce numéro. Réessayez dans quelques minutes.',
+  TROP_DEMANDES: 'Trop de demandes ont été envoyées depuis ce numéro. Réessayez plus tard.',
   TRANSITION_INVALIDE: 'Cette modification de statut est impossible.',
   ACCES_REFUSE: 'Accès refusé.',
   CLE_IDEMPOTENCE_MANQUANTE: 'Erreur technique. Rechargez la page et réessayez.',
+  CLE_IDEMPOTENCE_INVALIDE: 'La demande a expiré. Rechargez la page et réessayez.',
+  FICHIER_INVALIDE: 'Un fichier joint ne correspond pas à cette demande.',
+  NOM_FICHIER_INVALIDE: 'Le nom de l’un des fichiers est invalide.',
+  TAILLE_FICHIER_INVALIDE: 'Un fichier est vide ou dépasse la taille maximale autorisée.',
+  TYPE_FICHIER_INVALIDE: 'Le type MIME déclaré d’un fichier ne correspond pas à son extension.',
   COMMANDE_NON_SUPPRIMABLE: 'Cette commande ne peut pas être supprimée dans son état actuel.',
   COMMANDE_NON_LIVREE: 'Seule une commande livrée peut être supprimée définitivement.',
   LIVRAISON_REQUISE: 'Les informations de livraison sont requises.',
@@ -83,7 +104,7 @@ const RPC_MESSAGES: Record<string, string> = {
 /** Traduit un code d'erreur remonté par une fonction Postgres en message français. */
 export function orderErrorMessage(rawMessage: string | undefined | null, fallback: string): string {
   if (!rawMessage) return fallback
-  const code = Object.keys(RPC_MESSAGES).find((key) => rawMessage.includes(key))
+  const code = Object.keys(RPC_MESSAGES).sort((a, b) => b.length - a.length).find((key) => rawMessage.includes(key))
   return code ? RPC_MESSAGES[code] : fallback
 }
 

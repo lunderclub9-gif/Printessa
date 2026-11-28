@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -70,47 +70,69 @@ export default function CustomRequestStatusPage() {
   const [busyToken, setBusyToken] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const loadSequence = useRef(0)
 
   const load = useCallback(async () => {
+    const sequence = ++loadSequence.current
+    setLoading(true)
     if (!token) {
+      setRequest(null)
       setError('Lien incomplet.')
       setLoading(false)
       return
     }
-    const { data, error: rpcError } = await supabase.rpc('get_custom_request_by_token', {
-      p_token: token,
-    })
-    if (rpcError || !data) {
-      setError(orderErrorMessage(rpcError?.message, 'Demande introuvable.'))
-    } else {
-      setRequest(data as RequestView)
+    try {
+      const { data, error: rpcError } = await supabase.rpc('get_custom_request_by_token', {
+        p_token: token,
+      })
+      if (sequence !== loadSequence.current) return
+      if (rpcError || !data) {
+        setRequest(null)
+        setError(orderErrorMessage(rpcError?.message, 'Demande introuvable.'))
+      } else {
+        setError(null)
+        setRequest(data as RequestView)
+      }
+    } catch {
+      if (sequence === loadSequence.current) {
+        setError('Connexion interrompue. Vérifiez votre connexion puis rechargez le suivi.')
+      }
+    } finally {
+      if (sequence === loadSequence.current) setLoading(false)
     }
-    setLoading(false)
   }, [token])
 
   useEffect(() => {
-    load()
+    void load()
+    return () => {
+      loadSequence.current += 1
+    }
   }, [load])
 
   const decide = async (quote: Quote, decision: 'accept' | 'cancel') => {
     setActionError(null)
     setMessage(null)
     setBusyToken(quote.public_token)
-    const { error: rpcError } = await supabase.rpc('decide_custom_quote', {
-      p_quote_token: quote.public_token,
-      p_decision: decision,
-    })
-    setBusyToken(null)
-    if (rpcError) {
-      setActionError(orderErrorMessage(rpcError.message, 'Cette action est impossible.'))
-      return
+    try {
+      const { error: rpcError } = await supabase.rpc('decide_custom_quote', {
+        p_quote_token: quote.public_token,
+        p_decision: decision,
+      })
+      if (rpcError) {
+        setActionError(orderErrorMessage(rpcError.message, 'Cette action est impossible.'))
+        return
+      }
+      setMessage(
+        decision === 'accept'
+          ? 'Estimation acceptée. Le studio doit maintenant vérifier la demande et approuver la fabrication avant toute création de commande.'
+          : 'Devis refusé.'
+      )
+      await load()
+    } catch {
+      setActionError('Connexion interrompue. Vérifiez le statut du devis avant de réessayer.')
+    } finally {
+      setBusyToken(null)
     }
-    setMessage(
-      decision === 'accept'
-        ? 'Estimation acceptée. Le studio doit maintenant vérifier la demande et approuver la fabrication avant toute création de commande.'
-        : 'Devis refusé.'
-    )
-    await load()
   }
 
   if (loading) {
@@ -126,6 +148,11 @@ export default function CustomRequestStatusPage() {
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <h1 className="text-xl font-semibold text-offwhite">Demande introuvable</h1>
         <p className="mt-2 text-sm text-charcoal-400">{error}</p>
+        {token && (
+          <button type="button" onClick={() => void load()} className="btn-secondary mt-6">
+            Réessayer
+          </button>
+        )}
         <Link to="/boutique/sur-mesure" className="btn-primary mt-6">
           Nouvelle demande
         </Link>

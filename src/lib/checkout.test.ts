@@ -1,10 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import {
   DELIVERY_METHOD_LABELS,
+  buildOrderNote,
   normalizeAlgerianPhone,
   orderErrorMessage,
   orderStatusLabel,
 } from './checkout'
+
+describe('buildOrderNote', () => {
+  it('keeps customer instructions and appends selected colors', () => {
+    expect(buildOrderNote('Appeler avant livraison', [
+      { name: 'Vase', selectedColor: 'Rouge' },
+      { name: 'Support', selectedColor: null },
+      { name: 'Lampe', selectedColor: 'Noir' },
+    ])).toBe('Appeler avant livraison\n\nCouleurs sélectionnées :\n- Vase : Rouge\n- Lampe : Noir')
+  })
+
+  it('returns null when there are no customer notes or color choices', () => {
+    expect(buildOrderNote('   ', [{ name: 'Objet', selectedColor: null }])).toBeNull()
+  })
+})
 
 describe('normalizeAlgerianPhone', () => {
   it('accepte les numéros mobiles nationaux avec séparateurs', () => {
@@ -38,6 +53,11 @@ describe('orderErrorMessage', () => {
     expect(orderErrorMessage('LIVRAISON_INDISPONIBLE', 'Erreur')).toContain('livraison')
     expect(orderErrorMessage('DIMENSIONS_INVALIDES', 'Erreur')).toContain('dimensions')
     expect(orderErrorMessage('COMMANDE_NON_LIVREE', 'Erreur')).toContain('livrée')
+    expect(orderErrorMessage('TYPE_FICHIER_INVALIDE', 'Erreur')).toContain('extension')
+    expect(orderErrorMessage('TAILLE_FICHIER_INVALIDE', 'Erreur')).toContain('taille')
+    expect(orderErrorMessage('TROP_DE_COMMANDES', 'Erreur')).toContain('commandes')
+    expect(orderErrorMessage('TROP_DEMANDES', 'Erreur')).toContain('demandes')
+    expect(orderErrorMessage('CLE_IDEMPOTENCE_INVALIDE', 'Erreur')).toContain('Rechargez')
   })
 
   it('retourne le message de repli pour un code inconnu ou absent', () => {

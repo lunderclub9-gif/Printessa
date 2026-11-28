@@ -18,6 +18,7 @@ export default function OrderConfirmationPage() {
   const [order, setOrder] = useState<OrderDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [retryKey, setRetryKey] = useState(0)
   const barcodeRef = useRef<SVGSVGElement>(null)
 
   useEffect(() => {
@@ -26,15 +27,29 @@ export default function OrderConfirmationPage() {
       setLoading(false)
       return
     }
-    supabase.rpc('get_order_by_token', { p_token: token }).then(({ data, error: rpcError }) => {
-      if (rpcError || !data) {
-        setError(orderErrorMessage(rpcError?.message, 'Commande introuvable.'))
-      } else {
-        setOrder(data as OrderDetail)
+    setLoading(true)
+    setError(null)
+    let cancelled = false
+    supabase.rpc('get_order_by_token', { p_token: token }).then(
+      ({ data, error: rpcError }) => {
+        if (cancelled) return
+        if (rpcError || !data) {
+          setError(orderErrorMessage(rpcError?.message, 'Commande introuvable.'))
+        } else {
+          setOrder(data as OrderDetail)
+        }
+        setLoading(false)
+      },
+      () => {
+        if (cancelled) return
+        setError('Connexion interrompue. Rechargez la page pour vérifier votre commande.')
+        setLoading(false)
       }
-      setLoading(false)
-    })
-  }, [token])
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [token, retryKey])
 
   useEffect(() => {
     if (!order || !barcodeRef.current) return
@@ -68,6 +83,11 @@ export default function OrderConfirmationPage() {
         <Package className="mx-auto mb-4 h-12 w-12 text-charcoal-500" />
         <h1 className="text-xl font-semibold text-offwhite">Commande introuvable</h1>
         <p className="mt-2 text-sm text-charcoal-400">{error}</p>
+        {token && (
+          <button type="button" onClick={() => setRetryKey((value) => value + 1)} className="btn-secondary mt-6">
+            Réessayer
+          </button>
+        )}
         <Link to="/boutique/suivi" className="btn-primary mt-6">
           Suivre une commande
         </Link>
@@ -158,6 +178,12 @@ export default function OrderConfirmationPage() {
           {order.address && <p className="mt-1 text-sm text-charcoal-300">{order.address}</p>}
           {order.pickup_point && (
             <p className="mt-1 text-sm text-charcoal-300">Point relais : {order.pickup_point}</p>
+          )}
+          {order.note && (
+            <div className="mt-3 rounded-lg border border-charcoal-400/15 bg-charcoal-900/50 p-3">
+              <p className="text-xs font-semibold text-charcoal-300">Note et options de commande</p>
+              <p className="mt-1 whitespace-pre-line text-sm text-charcoal-200">{order.note}</p>
+            </div>
           )}
           {order.delivery_carrier && (
             <p className="mt-1 text-xs text-charcoal-400">Transporteur : {order.delivery_carrier}</p>

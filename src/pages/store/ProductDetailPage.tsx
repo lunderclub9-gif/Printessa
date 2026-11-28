@@ -12,6 +12,7 @@ import { formatDzd } from '@/lib/format'
 import Viewer3D from '@/components/Viewer3D'
 import { useCart } from '@/lib/cart'
 import { setPageSeo } from '@/lib/seo'
+import { storageObjectPath } from '@/lib/media'
 
 export default function ProductDetailPage() {
   const { slug } = useParams()
@@ -20,69 +21,133 @@ export default function ProductDetailPage() {
   const [options, setOptions] = useState<ProductOption[]>([])
   const [variants, setVariants] = useState<ProductVariant[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const [activeImage, setActiveImage] = useState<string | null>(null)
   const [mediaMode, setMediaMode] = useState<'photos' | '3d'>('photos')
+  const [modelSrc, setModelSrc] = useState<string | null>(null)
+  const [modelLoading, setModelLoading] = useState(false)
+  const [modelLoadError, setModelLoadError] = useState(false)
   const [imageFullscreen, setImageFullscreen] = useState(false)
   const [selectedColor, setSelectedColor] = useState<string | null>(null)
   const [selection, setSelection] = useState<Record<string, string>>({})
   const [added, setAdded] = useState(false)
+  const [cartLimitError, setCartLimitError] = useState<string | null>(null)
   const { add } = useCart()
 
   useEffect(() => {
-    if (!slug) return
+    let active = true
+    if (!slug) {
+      setProduct(null)
+      setLoading(false)
+      return
+    }
+
     ;(async () => {
       setLoading(true)
-      const { data } = await supabase
-        .from('products')
-        .select('*, category:categories(*)')
-        .eq('slug', slug)
-        .eq('status', 'published')
-        .maybeSingle()
-
-      if (!data) {
-        setLoading(false)
-        return
-      }
-
-      const p = data as Product
-      setProduct(p)
-
-      const [{ data: imgs }, { data: opts }, { data: vars }] = await Promise.all([
-        supabase.from('product_images').select('*').eq('product_id', p.id).order('sort_order'),
-        supabase
-          .from('product_options')
-          .select('*, values:product_option_values(*)')
-          .eq('product_id', p.id)
-          .order('sort_order'),
-        supabase
-          .from('product_variants')
-          .select('*, values:product_variant_values(option_value_id)')
-          .eq('product_id', p.id)
-          .eq('is_active', true),
-      ])
-
-      const imgList = (imgs as ProductImage[]) ?? []
-      setImages(imgList)
-      const primary = imgList.find((i) => i.is_primary) ?? imgList[0]
-      setActiveImage(primary?.image_url ?? null)
-      setMediaMode(imgList.length > 0 ? 'photos' : p.model_url ? '3d' : 'photos')
-
-      const optionList = ((opts as ProductOption[]) ?? []).map((option) => ({
-        ...option,
-        values: [...(option.values ?? [])]
-          .filter((value) => value.is_active)
-          .sort((a, b) => a.sort_order - b.sort_order || a.value.localeCompare(b.value)),
-      }))
-      setOptions(optionList)
-      setVariants((vars as ProductVariant[]) ?? [])
-
-      // Let the customer choose each option in sequence; never preselect a value.
+      setLoadError(null)
+      setProduct(null)
+      setImages([])
+      setOptions([])
+      setVariants([])
       setSelection({})
+      setSelectedColor(null)
+      try {
+        const { data, error: productError } = await supabase
+          .from('products')
+          .select('*, category:categories(*)')
+          .eq('slug', slug)
+          .eq('status', 'published')
+          .maybeSingle()
 
-      if (p.available_colors.length > 0) setSelectedColor(p.available_colors[0])
-      setLoading(false)
+        if (productError) throw productError
+        if (!data) return
+
+        const p = data as Product
+        const [imageResult, optionResult, variantResult] = await Promise.all([
+          supabase.from('product_images').select('*').eq('product_id', p.id).order('sort_order'),
+          supabase
+            .from('product_options')
+            .select('*, values:product_option_values(*)')
+            .eq('product_id', p.id)
+            .order('sort_order'),
+          supabase
+            .from('product_variants')
+            .select('*, values:product_variant_values(option_value_id)')
+            .eq('product_id', p.id)
+            .eq('is_active', true),
+        ])
+
+        const queryError = imageResult.error || optionResult.error || variantResult.error
+        if (queryError) throw queryError
+
+        if (!active) return
+        const imgList = (imageResult.data as ProductImage[]) ?? []
+        const optionList = ((optionResult.data as ProductOption[]) ?? []).map((option) => ({
+          ...option,
+          values: [...(option.values ?? [])]
+            .filter((value) => value.is_active)
+            .sort((a, b) => a.sort_order - b.sort_order || a.value.localeCompare(b.value)),
+        }))
+
+        setProduct(p)
+        setImages(imgList)
+        const primary = imgList.find((image) => image.is_primary) ?? imgList[0]
+        setActiveImage(primary?.image_url ?? null)
+        setMediaMode(imgList.length > 0 ? 'photos' : p.model_url ? '3d' : 'photos')
+        setOptions(optionList)
+        setVariants((variantResult.data as ProductVariant[]) ?? [])
+        // Let the customer choose each option in sequence; never preselect a value.
+        if (p.available_colors?.length > 0) setSelectedColor(p.available_colors[0])
+      } catch {
+        if (active) setLoadError('Impossible de charger ce produit. Vérifiez votre connexion puis réessayez.')
+      } finally {
+        if (active) setLoading(false)
+      }
     })()
-  }, [slug])
+
+    return () => {
+      active = false
+    }
+  }, [slug, reloadKey])
+
+  useEffect(() => {
+    let active = true
+    setModelSrc(null)
+    setModelLoadError(false)
+
+    if (!product?.model_url) {
+      setModelLoading(false)
+      return
+    }
+
+    const path = storageObjectPath(product.model_url, 'product-models')
+    if (!path) {
+      setModelLoading(false)
+      setModelLoadError(true)
+      return
+    }
+
+    setModelLoading(true)
+    const loadSignedModel = async () => {
+      try {
+        const { data, error } = await supabase.storage
+          .from('product-models')
+          .createSignedUrl(path, 60 * 60)
+        if (error || !data?.signedUrl) throw error ?? new Error('Signed model URL unavailable')
+        if (active) setModelSrc(data.signedUrl)
+      } catch {
+        if (active) setModelLoadError(true)
+      } finally {
+        if (active) setModelLoading(false)
+      }
+    }
+    void loadSignedModel()
+
+    return () => {
+      active = false
+    }
+  }, [product?.id, product?.model_url])
 
   useEffect(() => {
     if (!product) return
@@ -142,7 +207,7 @@ export default function ProductDetailPage() {
   }
 
   useEffect(() => {
-    if (!product) return
+    if (!product?.id) return
     if (matchedVariant?.image_url) {
       setActiveImage(matchedVariant.image_url)
       setMediaMode('photos')
@@ -169,6 +234,17 @@ export default function ProductDetailPage() {
     )
   }
 
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-24 text-center">
+        <p role="alert" className="mb-4 text-sm text-brand-red-light">{loadError}</p>
+        <button type="button" onClick={() => setReloadKey((value) => value + 1)} className="btn-primary">
+          Réessayer
+        </button>
+      </div>
+    )
+  }
+
   if (!product) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-24 text-center">
@@ -183,7 +259,7 @@ export default function ProductDetailPage() {
   }
 
   const madeToOrder = matchedVariant?.made_to_order ?? product.made_to_order
-  const stockQuantity = matchedVariant ? matchedVariant.stock_quantity : product.stock_quantity
+  const stockQuantity = matchedVariant?.stock_quantity ?? product.stock_quantity
   const displayPrice = matchedVariant?.price_dzd ?? product.price_dzd
   const allOptionsSelected = selectableOptions.every((option) => Boolean(selection[option.id]))
   const combinationAvailable = selectableOptions.length === 0 || (allOptionsSelected && matchedVariant !== null)
@@ -200,15 +276,21 @@ export default function ProductDetailPage() {
 
   const handleAddToCart = () => {
     if (!product || !inStock) return
-    add({
+    const accepted = add({
       productId: product.id,
       variantId: matchedVariant?.id ?? null,
       slug: product.slug,
       name: product.name,
       variantLabel: selectedVariantLabel || null,
+      selectedColor: selectableOptions.length === 0 ? selectedColor : null,
       unitPriceDzd: displayPrice,
       imageUrl: activeImage,
     })
+    if (!accepted) {
+      setCartLimitError('Votre panier contient déjà 20 références différentes. Retirez un article avant d’en ajouter un autre.')
+      return
+    }
+    setCartLimitError(null)
     setAdded(true)
     window.setTimeout(() => setAdded(false), 3000)
   }
@@ -234,7 +316,13 @@ export default function ProductDetailPage() {
           )}
 
           {mediaMode === '3d' && product.model_url ? (
-            <Viewer3D src={product.model_url} poster={activeImage ?? undefined} alt={product.name} />
+            modelSrc ? (
+              <Viewer3D src={modelSrc} poster={activeImage ?? undefined} alt={product.name} />
+            ) : (
+              <div className="flex aspect-square items-center justify-center rounded-xl border border-charcoal-400/15 bg-charcoal-800">
+                {modelLoading ? <Loader2 className="h-8 w-8 animate-spin text-brand-red" /> : <p role="status" className="px-6 text-center text-sm text-charcoal-400">{modelLoadError ? 'Impossible de charger le modèle 3D. Réessayez plus tard.' : 'Le modèle 3D n’est pas disponible pour le moment.'}</p>}
+              </div>
+            )
           ) : activeImage ? (
             <div className="group relative aspect-square overflow-hidden rounded-xl border border-charcoal-400/15 bg-charcoal-800">
               <img src={activeImage} alt={product.name} className="h-full w-full object-contain" />
@@ -247,7 +335,13 @@ export default function ProductDetailPage() {
               <button type="button" onClick={() => setImageFullscreen(true)} className="absolute bottom-3 right-3 rounded-lg bg-black/65 p-2 text-white" aria-label="Agrandir la photo"><Maximize2 className="h-4 w-4" /></button>
             </div>
           ) : product.model_url ? (
-            <Viewer3D src={product.model_url} alt={product.name} />
+            modelSrc ? (
+              <Viewer3D src={modelSrc} alt={product.name} />
+            ) : (
+              <div className="flex aspect-square items-center justify-center rounded-xl border border-charcoal-400/15 bg-charcoal-800">
+                {modelLoading ? <Loader2 className="h-8 w-8 animate-spin text-brand-red" /> : <p role="status" className="px-6 text-center text-sm text-charcoal-400">{modelLoadError ? 'Impossible de charger le modèle 3D. Réessayez plus tard.' : 'Le modèle 3D n’est pas disponible pour le moment.'}</p>}
+              </div>
+            )
           ) : (
             <div className="flex aspect-square items-center justify-center rounded-xl border border-charcoal-400/15 bg-charcoal-800">
               <Package className="h-12 w-12 text-charcoal-600" />
@@ -336,7 +430,7 @@ export default function ProductDetailPage() {
               <h3 className="mb-2 text-sm font-semibold text-offwhite">Couleurs disponibles</h3>
               <div className="flex flex-wrap gap-2">
                 {product.available_colors.map((color) => (
-                  <button
+                  <button type="button"
                     key={color}
                     onClick={() => setSelectedColor(color)}
                     className={`rounded-lg border px-4 py-2 text-sm font-medium transition-all ${
@@ -394,6 +488,9 @@ export default function ProductDetailPage() {
                 Voir le panier
               </Link>
             </div>
+            {cartLimitError && (
+              <p role="alert" className="text-sm text-brand-red-light">{cartLimitError}</p>
+            )}
             {added && (
               <p role="status" className="text-sm text-green-400">
                 Ajouté au panier.

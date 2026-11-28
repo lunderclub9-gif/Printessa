@@ -413,3 +413,14 @@ all security revocations/trigger changes unless a reproducible test proves a def
 The production migration-history mismatch remains a separate deployment blocker: investigate
 and reconcile it without rewriting the repository's historical migration files. No production
 migration has been applied as part of this review.
+
+
+## Follow-up — repository migration filename correction (2026-11-28)
+
+After this read-only audit, the duplicate source filename for migration 016 was corrected on
+`maintenance/consolidated-migrations`: it is now
+`20261122124500_016_flexible_custom_requests.sql`, ordered after migration 015 and before 017.
+The SQL body is unchanged. The duplicate filename finding above records the state at the time of
+the original audit; it is resolved in the current branch. This does not resolve the separate
+remote-history mismatch described above, and no database migration history or schema was changed.
+Do not deploy until the target database's actual migration records and schema have been reconciled.

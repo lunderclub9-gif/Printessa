@@ -186,10 +186,12 @@ or changing production data.
   `CREATE OR REPLACE` revisions and later security hardening are part of the historical sequence.
 - Production migration-history mismatch remains unresolved. No production schema, grants,
   migration history or data have been changed.
-- Review SECURITY DEFINER functions and EXECUTE grants by call path. Public guest RPCs must remain
-  callable where the storefront requires them; owner-only RPCs and internal trigger helpers
-  should not be exposed unnecessarily. Do not revoke grants until client and trigger paths are
-  confirmed.
+- Review SECURITY DEFINER functions and EXECUTE grants by call path. Migration 025 now removes
+  anonymous execution from the owner-only RPCs used by the admin screens while retaining
+  authenticated execution for their in-function owner checks. It also removes API-role execution
+  from internal calculation/trigger helpers; the guest upload-policy helper remains callable by
+  anon because Storage RLS evaluates it for guest uploads. These grant changes are draft-only and
+  still require isolated database regression tests.
 - A live read-only grant inspection confirmed two high-priority database exposures:
   `manufacturing_calculate_full(...)` is callable by anon/authenticated and returns internal
   material/printing/production cost and margin fields; `next_order_number()` is callable by
@@ -247,7 +249,7 @@ or changing production data.
 - The public information page now has loading, error and retry states; external social links are restricted to HTTP(S) URLs.
 - Non-submit buttons in the reviewed navigation, category, product-editing and catalogue controls now explicitly declare `type="button"`, avoiding accidental form submission defaults.
 - The owner sidebar's background request count refresh and the public information-page settings load no longer create unhandled promise rejections when the network is interrupted.
-- Latest successful CI on maintenance commit `27bf2ce134270d6cbf87eb84bf56b8a5de313f00`: lint, typecheck, unit tests and production build passed; npm audit reported zero vulnerabilities. GitHub Actions ran both push and pull-request validation successfully.
+- Latest successful full CI on maintenance commit `052eaa11e683c573982af08503dbd73f021c7ca3`: lint, typecheck, unit tests and production build passed; npm audit reported zero vulnerabilities. This run includes the stock, tracking and grant-hardening source/migration changes; it does not execute SQL against PostgreSQL.
 
 ## Latest server-side security work
 

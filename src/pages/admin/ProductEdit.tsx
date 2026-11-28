@@ -946,7 +946,7 @@ export default function AdminProductEdit() {
       if (deleteError) {
         setError(
           deleteError.message.includes('VARIANTE_COMMANDE_ACTIVE')
-            ? 'Cette variante est réservée par une commande en cours. Annulez ou terminez cette commande avant de supprimer la variante.'
+            ? 'Cette variante est liée à une commande en cours. Annulez ou terminez cette commande avant de supprimer la variante.'
             : 'Impossible de supprimer cette variante.'
         )
         return

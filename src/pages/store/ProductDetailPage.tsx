@@ -376,7 +376,7 @@ export default function ProductDetailPage() {
               <h3 className="mb-2 text-sm font-semibold text-offwhite">Couleurs disponibles</h3>
               <div className="flex flex-wrap gap-2">
                 {product.available_colors.map((color) => (
-                  <button
+                  <button type="button"
                     key={color}
                     onClick={() => setSelectedColor(color)}
                     className={`rounded-lg border px-4 py-2 text-sm font-medium transition-all ${

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Loader2, Search } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { formatDzd } from '@/lib/format'
@@ -16,6 +16,7 @@ export default function TrackOrderPage() {
   const [order, setOrder] = useState<TrackedOrder | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const requestSequence = useRef(0)
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -28,6 +29,7 @@ export default function TrackOrderPage() {
       return
     }
 
+    const sequence = ++requestSequence.current
     setLoading(true)
     try {
       const { data, error: rpcError } = await supabase.rpc('track_order', {
@@ -35,6 +37,7 @@ export default function TrackOrderPage() {
         p_phone: normalized,
       })
 
+      if (sequence !== requestSequence.current) return
       if (rpcError || !data) {
         setError(
           orderErrorMessage(rpcError?.message, 'Aucune commande ne correspond à ces informations.')
@@ -43,9 +46,11 @@ export default function TrackOrderPage() {
       }
       setOrder(data as TrackedOrder)
     } catch {
-      setError('Connexion interrompue. Vérifiez votre connexion puis réessayez.')
+      if (sequence === requestSequence.current) {
+        setError('Connexion interrompue. Vérifiez votre connexion puis réessayez.')
+      }
     } finally {
-      setLoading(false)
+      if (sequence === requestSequence.current) setLoading(false)
     }
   }
 

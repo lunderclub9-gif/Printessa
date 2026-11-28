@@ -17,14 +17,14 @@ customer/order data. No environment variables or production settings were change
 
 ## Migration-history mismatch — deployment blocker
 
-The repository currently contains 20 SQL migration files. The production migration-history query
+The repository contains 26 SQL migration files: 20 historical files and six draft forward migrations (021–026). The production migration-history query
 returned only these two versions:
 
 - `20261114233127` — `014_super_admin_owner_management`
 - `20261114233352` — `015_harden_super_admin_function_grants`
 
-Neither version is represented by the repository's 20 migration files. The repository README
-also says its 20 migrations have not been applied or verified against a live project.
+Neither version is represented by the repository's 20 historical migration files. The six new
+forward migrations are draft-only and have not been applied or verified against any database.
 
 Do not squash, delete, rename, mark-as-applied, or push the 20 files until the two remote migration
 records and the actual production schema have been reconciled. A migration-history repair or a
@@ -33,7 +33,7 @@ The SQL files must be tested in an isolated database before any production rollo
 
 ## Additional migration-file issue — duplicate version identifier
 
-A source-level check found 20 migration files but only 19 unique 14-digit version identifiers.
+A source-level check found 26 migration files but only 25 unique 14-digit version identifiers.
 These two files share the exact version `20261122120000`:
 
 - `20261122120000_014_product_seo_keywords.sql`

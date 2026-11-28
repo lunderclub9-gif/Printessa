@@ -21,8 +21,22 @@ async function fetchRows(table, query) {
 const settings = await fetchRows('store_settings', 'select=key,value&key=in.(seo_title,seo_description,seo_keywords,seo_site_url)')
 const settingsMap = Object.fromEntries(settings.map((row) => [row.key, row.value ?? '']))
 const siteUrl = (configuredSiteUrl || settingsMap.seo_site_url || '').replace(/\/$/, '')
-if (!/^https:\/\/[\w.-]+(?:\.[\w.-]+)+(?:\/.*)?$/i.test(siteUrl)) {
-  const message = '[SEO] URL publique absente/invalide. Renseignez VITE_SITE_URL ou Paramètres > Référencement > URL publique du site.'
+let validSiteUrl = false
+try {
+  const parsedSiteUrl = new URL(siteUrl)
+  validSiteUrl = parsedSiteUrl.protocol === 'https:'
+    && parsedSiteUrl.hostname.includes('.')
+    && !/\.(?:example|invalid|test|localhost)$/i.test(parsedSiteUrl.hostname)
+    && !['example.com', 'www.example.com'].includes(parsedSiteUrl.hostname.toLowerCase())
+    && !parsedSiteUrl.username
+    && !parsedSiteUrl.password
+    && !parsedSiteUrl.search
+    && !parsedSiteUrl.hash
+} catch {
+  validSiteUrl = false
+}
+if (!validSiteUrl) {
+  const message = '[SEO] URL publique absente, invalide ou encore définie sur un domaine exemple. Renseignez VITE_SITE_URL ou Paramètres > Référencement > URL publique du site.'
   if (process.env.VERCEL === '1') throw new Error(message)
   console.warn(message + ' Génération SEO ignorée pour un build local.')
   process.exit(0)

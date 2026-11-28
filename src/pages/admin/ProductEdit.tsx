@@ -1076,7 +1076,7 @@ export default function AdminProductEdit() {
 
   return (
     <div className="animate-fade-in">
-      <button onClick={() => navigate('/admin/produits')} className="btn-ghost mb-4">
+      <button type="button" onClick={() => navigate('/admin/produits')} className="btn-ghost mb-4">
         <ArrowLeft className="h-4 w-4" />
         Retour aux produits
       </button>
@@ -1285,7 +1285,7 @@ export default function AdminProductEdit() {
                             {value.image_url ? <img src={value.image_url} alt={value.value} className="h-10 w-10 rounded object-cover" /> : <span className="h-10 w-10 rounded border border-dashed border-charcoal-400/30" />}
                             <span className="min-w-0 flex-1 text-xs text-offwhite">{value.value}</span>
                             <label className="cursor-pointer text-xs text-brand-red-light">Photo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" disabled={uploading} onChange={(event) => void uploadOptionValueImage(value.id, event)} /></label>
-                            <button onClick={() => deleteOptionValue(value.id)} aria-label={`Retirer ${value.value}`}><X className="h-3 w-3" /></button>
+                            <button type="button" onClick={() => deleteOptionValue(value.id)} aria-label={`Retirer ${value.value}`}><X className="h-3 w-3" /></button>
                           </div>
                         ))}
                       </div>
@@ -1541,7 +1541,7 @@ export default function AdminProductEdit() {
                   onChange={handleImageUpload}
                   className="hidden"
                 />
-                <button
+                <button type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
                   className="btn-secondary w-full"
@@ -1565,7 +1565,7 @@ export default function AdminProductEdit() {
                         />
                         <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/60 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                           {!img.is_primary && (
-                            <button
+                            <button type="button"
                               onClick={() => setPrimaryImage(img.id)}
                               className="rounded-md bg-charcoal-800 p-2 text-charcoal-200 hover:text-brand-red"
                               aria-label="Définir comme principale"
@@ -1573,7 +1573,7 @@ export default function AdminProductEdit() {
                               <Star className="h-4 w-4" />
                             </button>
                           )}
-                          <button
+                          <button type="button"
                             onClick={() => deleteImage(img.id, img.image_url)}
                             className="rounded-md bg-charcoal-800 p-2 text-charcoal-200 hover:text-brand-red"
                             aria-label="Supprimer"
@@ -1609,7 +1609,7 @@ export default function AdminProductEdit() {
                   onChange={handleModelUpload}
                   className="hidden"
                 />
-                <button
+                <button type="button"
                   onClick={() => modelInputRef.current?.click()}
                   disabled={uploading}
                   className="btn-secondary w-full"
@@ -1631,12 +1631,12 @@ export default function AdminProductEdit() {
             {isNew && <p className="text-xs text-charcoal-500">Enregistrez le produit pour pouvoir ajouter un modèle 3D.</p>}
           </div>
 
-          <button onClick={() => handleSave()} disabled={saving} className="btn-primary w-full">
+          <button type="button" onClick={() => handleSave()} disabled={saving} className="btn-primary w-full">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             Enregistrer
           </button>
           {form.status !== 'published' && (
-            <button onClick={() => handleSave(true)} disabled={saving} className="btn-secondary mt-2 w-full">
+            <button type="button" onClick={() => handleSave(true)} disabled={saving} className="btn-secondary mt-2 w-full">
               <Save className="h-4 w-4" />
               Enregistrer et publier
             </button>

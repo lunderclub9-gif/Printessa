@@ -44,6 +44,7 @@ export default function AdminDelivery() {
   const [saving, setSaving] = useState(false)
   const [previewLoading, setPreviewLoading] = useState(false)
   const requestSequence = useRef(0)
+  const previewSequence = useRef(0)
 
   const [form, setForm] = useState({ ...emptyRate })
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -106,6 +107,7 @@ export default function AdminDelivery() {
   }, [])
 
   useEffect(() => {
+    previewSequence.current += 1
     setPreview(null)
     setPreviewError(null)
     setPreviewCommune('')
@@ -118,6 +120,7 @@ export default function AdminDelivery() {
     void loadWilayaData(Number(wilayaCode))
     return () => {
       requestSequence.current += 1
+      previewSequence.current += 1
     }
   }, [wilayaCode, loadWilayaData])
 
@@ -272,6 +275,7 @@ export default function AdminDelivery() {
   }
 
   const runPreview = async () => {
+    const sequence = ++previewSequence.current
     setPreview(null)
     setPreviewError(null)
     setPreviewLoading(true)
@@ -281,6 +285,7 @@ export default function AdminDelivery() {
         p_commune_id: previewCommune || null,
         p_method: previewMethod,
       })
+      if (sequence !== previewSequence.current) return
       const row = Array.isArray(data) ? (data[0] as DeliveryQuote | undefined) : undefined
       if (rpcError || !row) {
         setPreviewError(
@@ -290,9 +295,11 @@ export default function AdminDelivery() {
       }
       setPreview(row)
     } catch {
-      setPreviewError('Connexion interrompue pendant le calcul du tarif.')
+      if (sequence === previewSequence.current) {
+        setPreviewError('Connexion interrompue pendant le calcul du tarif.')
+      }
     } finally {
-      setPreviewLoading(false)
+      if (sequence === previewSequence.current) setPreviewLoading(false)
     }
   }
 

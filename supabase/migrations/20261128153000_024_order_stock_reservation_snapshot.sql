@@ -76,7 +76,21 @@ BEGIN
   IF length(v_phone) = 9 AND left(v_phone, 1) IN ('5', '6', '7') THEN
     v_phone := '0' || v_phone;
   END IF;
-  IF v_phone !~ '^0[5-7][0-9]{8}
+  IF v_phone !~ '^0[5-7][0-9]{8}$' THEN
+    RAISE EXCEPTION 'TELEPHONE_INVALIDE';
+  END IF;
+
+  -- Serialize orders for one phone number and limit automated COD spam.
+  -- Idempotent retries return above this check and never consume the quota.
+  PERFORM pg_advisory_xact_lock(hashtextextended('guest-order:' || v_phone, 0));
+  IF (
+    SELECT count(*) FROM public.orders
+    WHERE phone = v_phone AND created_at > now() - interval '10 minutes'
+  ) >= 5 THEN
+    RAISE EXCEPTION 'TROP_DE_COMMANDES';
+  END IF;
+
+  v_wilaya := nullif(p_payload->>'wilaya_code', '')::smallint;
   IF v_wilaya IS NULL THEN
     RAISE EXCEPTION 'WILAYA_REQUISE';
   END IF;

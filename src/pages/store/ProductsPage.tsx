@@ -142,7 +142,7 @@ export default function ProductsPage() {
 
       {categories.length > 0 && (
         <div className="mb-6 flex flex-wrap gap-2">
-          <button
+          <button type="button"
             onClick={() => applyCategoryFilter('')}
             className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
               !activeCategory ? 'bg-brand-red text-white' : 'bg-charcoal-800 text-charcoal-300 hover:text-offwhite'
@@ -151,7 +151,7 @@ export default function ProductsPage() {
             Toutes
           </button>
           {categories.map((cat) => (
-            <button
+            <button type="button"
               key={cat.id}
               onClick={() => applyCategoryFilter(cat.id)}
               className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${

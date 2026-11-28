@@ -6,10 +6,13 @@ or changing production data.
 
 ## Confirmed repository findings
 
-- The repository contains 20 Supabase migration files. Their timestamp order differs from
-  numeric suffix order around migrations 015 and 016: suffix 016 has timestamp 12:00 while
-  suffix 015 has timestamp 12:30. Supabase orders migrations by timestamp. Preserve the files
-  and their historical order; do not rename, squash, delete, or replay them blindly.
+- The repository contains 27 Supabase migration files: 20 historical migrations (001–020)
+  and seven forward hardening migrations (021–027). The duplicate timestamp previously shared
+  by 014 and 016 has been corrected in this branch: migration 016 now uses
+  `20261122124500`, placing it after 015 (`20261122123000`) and before 017
+  (`20261122130000`). The SQL body is unchanged. This source rename does not authorize
+  deployment: reconcile any target database's migration history before applying or marking
+  migrations, because an already-recorded old version may need an explicit migration-history plan.
 - The production project records two migration versions that are absent from this repository.
   This is a deployment blocker until the history and live schema are reconciled read-only.
 - CI now runs on `maintenance/**`. The last fully completed baseline run before the current
@@ -138,11 +141,12 @@ or changing production data.
 
 ## Migration deployment blockers
 
-- In addition to the production migration-history mismatch, the repository has 26 migration files (20 historical plus six draft forward migrations)
-  but only 25 unique version identifiers: migrations 014 and 016 both start with
-  `20261122120000`. This was documented and CI now warns about duplicate identifiers. Per the
-  preservation decision, the files were not renamed or rewritten; no migration deployment is safe
-  until the conflict and remote history are reconciled.
+- The source-level duplicate version identifier has been fixed on this branch. The 27
+  migration files now have 27 unique 14-digit versions in chronological filename order.
+  Migration 016 was renamed from `20261122120000_016_...` to
+  `20261122124500_016_...`; its SQL contents were not changed. The database-history mismatch
+  remains a separate deployment blocker, so do not push these migrations to any existing database
+  until its `supabase_migrations.schema_migrations` records and live schema are reconciled.
 
 ## Client backend isolation still required before delivery
 
@@ -279,3 +283,37 @@ or changing production data.
   another feature.
 - Keep existing business rules, DZD pricing, COD checkout, Algerian wilaya/commune data,
   owner-only administration, custom manufacturing and 3D product viewing intact.
+
+
+## Migration timestamp correction — 2026-11-28
+
+The duplicate version identifier for migrations 014 and 016 was corrected in the maintenance
+branch by renaming only migration 016 to `20261122124500_016_flexible_custom_requests.sql`.
+Its SQL body is byte-for-byte unchanged. The resulting order is 014 (12:00), 015 (12:30),
+016 (12:45), 017 (13:00). This fixes the repository filename collision only; it does not
+reconcile or alter any database migration history. Existing databases must be checked before
+running `supabase db push`, because they may have recorded the old version identifier.
+
+## Forward migrations 021–027 — purpose
+
+- 021: binds guest-upload paths to an idempotency key, enforces a per-request file cap and
+  metadata/extension checks, adds a per-phone custom-request limit, and removes direct API access
+  to the internal order-number sequence helper.
+- 022: makes product 3D models private and grants signed-link access only for published products
+  to guests, while preserving owner access to draft models.
+- 023: adds a server-side per-phone limit for guest COD order creation and an initial tracking
+  attempt-limit design. The tracking counter design in this migration was superseded by 027.
+- 024: snapshots whether stock was reserved from a product or variant when an order is created,
+  so cancellation restores stock to the correct source even if product settings later change.
+- 025: reduces API execution privileges for owner-only/internal RPCs and pins safe
+  `search_path` values on SECURITY DEFINER functions.
+- 026: prevents deleting products/variants still referenced by active orders, protecting later
+  cancellation and stock restoration.
+- 027: replaces the ineffective transaction-rolled-back tracking attempt insert with a persistent
+  per-phone aggregate limiter; failed and unknown-order lookups count toward an eight-attempt,
+  15-minute window.
+
+All seven are forward migrations and remain untested against a dedicated Printessa database.
+No production database was modified by this source change. Migration 023's tracking portion is
+historical and superseded by 027; it remains in the chain because migration files are immutable
+once a database may have applied them.

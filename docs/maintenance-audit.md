@@ -249,7 +249,7 @@ or changing production data.
 - The public information page now has loading, error and retry states; external social links are restricted to HTTP(S) URLs.
 - Non-submit buttons in the reviewed navigation, category, product-editing and catalogue controls now explicitly declare `type="button"`, avoiding accidental form submission defaults.
 - The owner sidebar's background request count refresh and the public information-page settings load no longer create unhandled promise rejections when the network is interrupted.
-- Latest successful full CI on maintenance commit `052eaa11e683c573982af08503dbd73f021c7ca3`: lint, typecheck, unit tests and production build passed; npm audit reported zero vulnerabilities. This run includes the stock, tracking and grant-hardening source/migration changes; it does not execute SQL against PostgreSQL.
+- Latest successful full CI on maintenance commit `6d5967877f65e78aa6f12b3e5ab85518d7a1d5ef`: lint, typecheck, unit tests and production build passed; npm audit reported zero vulnerabilities. This run includes the stock, tracking, deletion-guard, login and retry-flow changes; it does not execute SQL against PostgreSQL.
 
 ## Latest server-side security work
 

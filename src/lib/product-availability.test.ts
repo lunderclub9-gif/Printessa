@@ -19,6 +19,15 @@ describe('getProductAvailability', () => {
     })).toEqual({ available: true, label: 'Options disponibles' })
   })
 
+  it('inherits product stock when a variant has no stock override', () => {
+    expect(getProductAvailability({
+      made_to_order: false,
+      stock_quantity: 5,
+      product_options: [{ values: [{ is_active: true }] }],
+      product_variants: [{ stock_quantity: null, made_to_order: null, is_active: true }],
+    })).toEqual({ available: true, label: 'Options disponibles' })
+  })
+
   it('respects variant-level made-to-order settings', () => {
     expect(getProductAvailability({
       made_to_order: false,

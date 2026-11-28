@@ -18,6 +18,7 @@ export default function OrderConfirmationPage() {
   const [order, setOrder] = useState<OrderDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [retryKey, setRetryKey] = useState(0)
   const barcodeRef = useRef<SVGSVGElement>(null)
 
   useEffect(() => {
@@ -26,6 +27,8 @@ export default function OrderConfirmationPage() {
       setLoading(false)
       return
     }
+    setLoading(true)
+    setError(null)
     let cancelled = false
     supabase.rpc('get_order_by_token', { p_token: token }).then(
       ({ data, error: rpcError }) => {
@@ -46,7 +49,7 @@ export default function OrderConfirmationPage() {
     return () => {
       cancelled = true
     }
-  }, [token])
+  }, [token, retryKey])
 
   useEffect(() => {
     if (!order || !barcodeRef.current) return
@@ -80,6 +83,11 @@ export default function OrderConfirmationPage() {
         <Package className="mx-auto mb-4 h-12 w-12 text-charcoal-500" />
         <h1 className="text-xl font-semibold text-offwhite">Commande introuvable</h1>
         <p className="mt-2 text-sm text-charcoal-400">{error}</p>
+        {token && (
+          <button type="button" onClick={() => setRetryKey((value) => value + 1)} className="btn-secondary mt-6">
+            Réessayer
+          </button>
+        )}
         <Link to="/boutique/suivi" className="btn-primary mt-6">
           Suivre une commande
         </Link>

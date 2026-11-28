@@ -14,7 +14,7 @@ DECLARE
   v_folder text;
   v_count bigint;
 BEGIN
-  IF p_name IS NULL OR p_name !~ '^[A-Za-z0-9_-]{20,64}/[0-9]{10,16}-[0-9]{1,2}\\.(jpg|jpeg|png|webp|avif|glb|gltf|stl|obj)$' THEN
+  IF p_name IS NULL OR p_name !~ '^[A-Za-z0-9_-]{20,64}/[0-9]{10,16}-[0-9]{1,2}\.(jpg|jpeg|png|webp|avif|glb|gltf|stl|obj)$' THEN
     RETURN false;
   END IF;
 
@@ -202,7 +202,7 @@ BEGIN
 
   FOR v_file IN SELECT * FROM jsonb_array_elements(v_files) LOOP
     IF jsonb_typeof(v_file) <> 'object'
-       OR coalesce(v_file->>'path', '') !~ ('^' || v_key || '/[0-9]{10,16}-[0-9]{1,2}\\.(jpg|jpeg|png|webp|avif|glb|gltf|stl|obj)
+       OR coalesce(v_file->>'path', '') !~ ('^' || v_key || '/[0-9]{10,16}-[0-9]{1,2}\.(jpg|jpeg|png|webp|avif|glb|gltf|stl|obj)
 
   INSERT INTO custom_quote_events (request_id, action, actor)
   VALUES (v_request.id, 'created', 'client');

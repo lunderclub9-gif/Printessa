@@ -16,6 +16,38 @@ CREATE INDEX IF NOT EXISTS idx_tracking_rate_limits_updated
 ALTER TABLE public.tracking_rate_limits ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.tracking_rate_limits FROM PUBLIC, anon, authenticated;
 
+CREATE OR REPLACE FUNCTION public.record_tracking_failure(p_phone_key bigint)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, pg_temp
+AS $$
+BEGIN
+  INSERT INTO public.tracking_rate_limits (
+    phone_key, attempts, window_started_at, updated_at
+  )
+  VALUES (p_phone_key, 1, now(), now())
+  ON CONFLICT (phone_key) DO UPDATE
+  SET attempts = CASE
+        WHEN public.tracking_rate_limits.window_started_at <= now() - interval '15 minutes'
+          THEN 1
+        ELSE public.tracking_rate_limits.attempts + 1
+      END,
+      window_started_at = CASE
+        WHEN public.tracking_rate_limits.window_started_at <= now() - interval '15 minutes'
+          THEN now()
+        ELSE public.tracking_rate_limits.window_started_at
+      END,
+      updated_at = now();
+
+  -- Nettoyage opportuniste : environ 1/64 des téléphones déclenche le balayage.
+  IF mod(p_phone_key, 64) = 0 THEN
+    DELETE FROM public.tracking_rate_limits
+    WHERE updated_at < now() - interval '1 day';
+  END IF;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public.track_order(p_order_number text, p_phone text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -75,38 +107,6 @@ BEGIN
   END IF;
 
   RETURN v_result;
-END;
-$$;
-
-CREATE OR REPLACE FUNCTION public.record_tracking_failure(p_phone_key bigint)
-RETURNS void
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = pg_catalog, public, pg_temp
-AS $$
-BEGIN
-  INSERT INTO public.tracking_rate_limits (
-    phone_key, attempts, window_started_at, updated_at
-  )
-  VALUES (p_phone_key, 1, now(), now())
-  ON CONFLICT (phone_key) DO UPDATE
-  SET attempts = CASE
-        WHEN public.tracking_rate_limits.window_started_at <= now() - interval '15 minutes'
-          THEN 1
-        ELSE public.tracking_rate_limits.attempts + 1
-      END,
-      window_started_at = CASE
-        WHEN public.tracking_rate_limits.window_started_at <= now() - interval '15 minutes'
-          THEN now()
-        ELSE public.tracking_rate_limits.window_started_at
-      END,
-      updated_at = now();
-
-  -- Nettoyage opportuniste : environ 1/64 des téléphones déclenche le balayage.
-  IF mod(p_phone_key, 64) = 0 THEN
-    DELETE FROM public.tracking_rate_limits
-    WHERE updated_at < now() - interval '1 day';
-  END IF;
 END;
 $$;
 

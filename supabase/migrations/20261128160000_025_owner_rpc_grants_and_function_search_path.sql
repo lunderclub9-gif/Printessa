@@ -100,3 +100,24 @@ BEGIN
   END LOOP;
 END;
 $$;
+
+-- Apply the same safe path to every SECURITY DEFINER function in the exposed
+-- public schema, including guest RPCs and the is_owner() policy helper.
+DO $$
+DECLARE
+  v_signature regprocedure;
+BEGIN
+  FOR v_signature IN
+    SELECT p.oid::regprocedure
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.prosecdef
+  LOOP
+    EXECUTE format(
+      'ALTER FUNCTION %s SET search_path = pg_catalog, public, pg_temp',
+      v_signature
+    );
+  END LOOP;
+END;
+$$;

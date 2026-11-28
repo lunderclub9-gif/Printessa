@@ -48,27 +48,25 @@ export default function ProductCostCard({ productId }: { productId: string }) {
   const [form, setForm] = useState({ ...EMPTY })
   const [estimate, setEstimate] = useState<Estimate | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const refreshEstimate = useCallback(async () => {
-    const { data, error: rpcError } = await supabase.rpc('product_cost_estimate', {
-      p_product_id: productId,
-    })
-    if (rpcError || !data) return
-    setEstimate(data as Estimate)
-  }, [productId])
-
-  useEffect(() => {
-    ;(async () => {
-      const [{ data: mats }, { data: cost }] = await Promise.all([
+  const load = useCallback(async () => {
+    setLoading(true)
+    setLoadFailed(false)
+    setError(null)
+    try {
+      const [materialsResult, costResult] = await Promise.all([
         supabase.from('materials').select('id, name, cost_per_kg_dzd').eq('is_active', true).order('name'),
         supabase.from('product_costs').select('*').eq('product_id', productId).maybeSingle(),
       ])
-      setMaterials((mats as Material[]) ?? [])
+      if (materialsResult.error) throw materialsResult.error
+      if (costResult.error) throw costResult.error
 
-      if (cost) {
-        const row = cost as CostRow
+      setMaterials((materialsResult.data as Material[]) ?? [])
+      if (costResult.data) {
+        const row = costResult.data as CostRow
         setMaterialId(row.material_id ?? '')
         setForm({
           print_grams: String(row.print_grams ?? ''),
@@ -80,40 +78,83 @@ export default function ProductCostCard({ productId }: { productId: string }) {
           failure_rate_pct: String(row.failure_rate_pct ?? ''),
           return_reserve_dzd: String(row.return_reserve_dzd ?? ''),
         })
+      } else {
+        setMaterialId('')
+        setForm({ ...EMPTY })
       }
 
-      await refreshEstimate()
+      const { data, error: rpcError } = await supabase.rpc('product_cost_estimate', {
+        p_product_id: productId,
+      })
+      if (rpcError) throw rpcError
+      if (!data) throw new Error('Estimation indisponible')
+      setEstimate(data as Estimate)
+    } catch {
+      setLoadFailed(true)
+      setError('Impossible de charger les coûts de ce produit. Réessayez avant de modifier ou enregistrer les données.')
+    } finally {
       setLoading(false)
-    })()
-  }, [productId, refreshEstimate])
+    }
+  }, [productId])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const refreshEstimate = useCallback(async () => {
+    try {
+      const { data, error: rpcError } = await supabase.rpc('product_cost_estimate', {
+        p_product_id: productId,
+      })
+      if (rpcError) throw rpcError
+      if (!data) throw new Error('Estimation indisponible')
+      setEstimate(data as Estimate)
+      return true
+    } catch {
+      setError("Les coûts ont été enregistrés, mais l'estimation n'a pas pu être actualisée. Rechargez la fiche produit.")
+      return false
+    }
+  }, [productId])
 
   const number = (value: string) => (value.trim() ? Number(value) : 0)
 
   const save = async () => {
+    if (loadFailed || loading) return
     setError(null)
-    setSaving(true)
-    const { error: writeError } = await supabase.from('product_costs').upsert(
-      {
-        product_id: productId,
-        material_id: materialId || null,
-        print_grams: number(form.print_grams),
-        print_hours: number(form.print_hours),
-        machine_hour_rate_dzd: Math.round(number(form.machine_hour_rate_dzd)),
-        labor_minutes: Math.round(number(form.labor_minutes)),
-        labor_hour_rate_dzd: Math.round(number(form.labor_hour_rate_dzd)),
-        packaging_dzd: Math.round(number(form.packaging_dzd)),
-        failure_rate_pct: number(form.failure_rate_pct),
-        return_reserve_dzd: Math.round(number(form.return_reserve_dzd)),
-      },
-      { onConflict: 'product_id' }
-    )
-    setSaving(false)
-
-    if (writeError) {
-      setError("Impossible d'enregistrer ces coûts.")
+    const values = Object.values(form).map(number)
+    if (values.some((value) => !Number.isFinite(value) || value < 0)) {
+      setError('Tous les coûts et quantités doivent être des nombres positifs ou nuls.')
       return
     }
-    await refreshEstimate()
+    if (number(form.failure_rate_pct) > 100) {
+      setError("Le taux d'échec doit être compris entre 0 et 100 %.")
+      return
+    }
+
+    setSaving(true)
+    try {
+      const { error: writeError } = await supabase.from('product_costs').upsert(
+        {
+          product_id: productId,
+          material_id: materialId || null,
+          print_grams: number(form.print_grams),
+          print_hours: number(form.print_hours),
+          machine_hour_rate_dzd: Math.round(number(form.machine_hour_rate_dzd)),
+          labor_minutes: Math.round(number(form.labor_minutes)),
+          labor_hour_rate_dzd: Math.round(number(form.labor_hour_rate_dzd)),
+          packaging_dzd: Math.round(number(form.packaging_dzd)),
+          failure_rate_pct: number(form.failure_rate_pct),
+          return_reserve_dzd: Math.round(number(form.return_reserve_dzd)),
+        },
+        { onConflict: 'product_id' }
+      )
+      if (writeError) throw writeError
+      await refreshEstimate()
+    } catch {
+      setError("Impossible d'enregistrer ces coûts. Vérifiez les valeurs et vos droits d'accès, puis réessayez.")
+    } finally {
+      setSaving(false)
+    }
   }
 
   if (loading) {
@@ -136,164 +177,89 @@ export default function ProductCostCard({ productId }: { productId: string }) {
       </p>
 
       {error && (
-        <p className="mb-3 rounded-lg border border-brand-red/30 bg-brand-red/10 px-3 py-2 text-xs text-brand-red-light">
-          {error}
-        </p>
+        <div role="alert" className="mb-3 rounded-lg border border-brand-red/30 bg-brand-red/10 px-3 py-2 text-xs text-brand-red-light">
+          <p>{error}</p>
+          {loadFailed && (
+            <button type="button" onClick={() => void load()} className="mt-2 underline underline-offset-2">
+              Réessayer le chargement
+            </button>
+          )}
+        </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block sm:col-span-2">
-          <span className="label-text">Matière</span>
-          <select value={materialId} onChange={(event) => setMaterialId(event.target.value)} className="input-field">
-            <option value="">Non définie</option>
-            {materials.map((material) => (
-              <option key={material.id} value={material.id}>
-                {material.name} — {formatDzd(material.cost_per_kg_dzd)}/kg
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="label-text">Masse imprimée (g)</span>
-          <input
-            type="number"
-            min={0}
-            value={form.print_grams}
-            onChange={(event) => setForm({ ...form, print_grams: event.target.value })}
-            className="input-field"
-          />
-        </label>
-        <label className="block">
-          <span className="label-text">Temps d'impression (h)</span>
-          <input
-            type="number"
-            min={0}
-            step="0.1"
-            value={form.print_hours}
-            onChange={(event) => setForm({ ...form, print_hours: event.target.value })}
-            className="input-field"
-          />
-        </label>
-        <label className="block">
-          <span className="label-text">Coût machine (DA / h)</span>
-          <input
-            type="number"
-            min={0}
-            value={form.machine_hour_rate_dzd}
-            onChange={(event) => setForm({ ...form, machine_hour_rate_dzd: event.target.value })}
-            className="input-field"
-          />
-        </label>
-        <label className="block">
-          <span className="label-text">Taux d'échec (%)</span>
-          <input
-            type="number"
-            min={0}
-            max={100}
-            step="0.5"
-            value={form.failure_rate_pct}
-            onChange={(event) => setForm({ ...form, failure_rate_pct: event.target.value })}
-            className="input-field"
-          />
-        </label>
-        <label className="block">
-          <span className="label-text">Main-d'œuvre (min)</span>
-          <input
-            type="number"
-            min={0}
-            value={form.labor_minutes}
-            onChange={(event) => setForm({ ...form, labor_minutes: event.target.value })}
-            className="input-field"
-          />
-        </label>
-        <label className="block">
-          <span className="label-text">Coût main-d'œuvre (DA / h)</span>
-          <input
-            type="number"
-            min={0}
-            value={form.labor_hour_rate_dzd}
-            onChange={(event) => setForm({ ...form, labor_hour_rate_dzd: event.target.value })}
-            className="input-field"
-          />
-        </label>
-        <label className="block">
-          <span className="label-text">Emballage (DA)</span>
-          <input
-            type="number"
-            min={0}
-            value={form.packaging_dzd}
-            onChange={(event) => setForm({ ...form, packaging_dzd: event.target.value })}
-            className="input-field"
-          />
-        </label>
-        <label className="block">
-          <span className="label-text">Réserve retours (DA)</span>
-          <input
-            type="number"
-            min={0}
-            value={form.return_reserve_dzd}
-            onChange={(event) => setForm({ ...form, return_reserve_dzd: event.target.value })}
-            className="input-field"
-          />
-        </label>
-      </div>
+      {!loadFailed && (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block sm:col-span-2">
+              <span className="label-text">Matière</span>
+              <select value={materialId} onChange={(event) => setMaterialId(event.target.value)} className="input-field">
+                <option value="">Non définie</option>
+                {materials.map((material) => (
+                  <option key={material.id} value={material.id}>
+                    {material.name} — {formatDzd(material.cost_per_kg_dzd)}/kg
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="label-text">Masse imprimée (g)</span>
+              <input type="number" min={0} value={form.print_grams} onChange={(event) => setForm({ ...form, print_grams: event.target.value })} className="input-field" />
+            </label>
+            <label className="block">
+              <span className="label-text">Temps d'impression (h)</span>
+              <input type="number" min={0} step="0.1" value={form.print_hours} onChange={(event) => setForm({ ...form, print_hours: event.target.value })} className="input-field" />
+            </label>
+            <label className="block">
+              <span className="label-text">Coût machine (DA / h)</span>
+              <input type="number" min={0} value={form.machine_hour_rate_dzd} onChange={(event) => setForm({ ...form, machine_hour_rate_dzd: event.target.value })} className="input-field" />
+            </label>
+            <label className="block">
+              <span className="label-text">Taux d'échec (%)</span>
+              <input type="number" min={0} max={100} step="0.5" value={form.failure_rate_pct} onChange={(event) => setForm({ ...form, failure_rate_pct: event.target.value })} className="input-field" />
+            </label>
+            <label className="block">
+              <span className="label-text">Main-d'œuvre (min)</span>
+              <input type="number" min={0} value={form.labor_minutes} onChange={(event) => setForm({ ...form, labor_minutes: event.target.value })} className="input-field" />
+            </label>
+            <label className="block">
+              <span className="label-text">Coût main-d'œuvre (DA / h)</span>
+              <input type="number" min={0} value={form.labor_hour_rate_dzd} onChange={(event) => setForm({ ...form, labor_hour_rate_dzd: event.target.value })} className="input-field" />
+            </label>
+            <label className="block">
+              <span className="label-text">Emballage (DA)</span>
+              <input type="number" min={0} value={form.packaging_dzd} onChange={(event) => setForm({ ...form, packaging_dzd: event.target.value })} className="input-field" />
+            </label>
+            <label className="block">
+              <span className="label-text">Réserve retours (DA)</span>
+              <input type="number" min={0} value={form.return_reserve_dzd} onChange={(event) => setForm({ ...form, return_reserve_dzd: event.target.value })} className="input-field" />
+            </label>
+          </div>
 
-      <button type="button" onClick={save} disabled={saving} className="btn-secondary mt-3 w-full">
-        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-        Enregistrer les coûts
-      </button>
+          <button type="button" onClick={() => void save()} disabled={saving || loadFailed} className="btn-secondary mt-3 w-full">
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            Enregistrer les coûts
+          </button>
+        </>
+      )}
 
-      {estimate && (
+      {estimate && !loadFailed && (
         <div className="mt-4 space-y-1 border-t border-charcoal-400/15 pt-3 text-sm">
           {estimate.material_manquante && (
             <p className="mb-2 text-xs text-yellow-400">
               Matière ou masse manquante : le coût matière est estimé à 0 DA.
             </p>
           )}
-          <div className="flex justify-between text-charcoal-300">
-            <span>Matière</span>
-            <span>{formatDzd(estimate.material_dzd)}</span>
-          </div>
-          <div className="flex justify-between text-charcoal-300">
-            <span>Machine</span>
-            <span>{formatDzd(estimate.machine_dzd)}</span>
-          </div>
-          <div className="flex justify-between text-charcoal-300">
-            <span>Main-d'œuvre</span>
-            <span>{formatDzd(estimate.labour_dzd)}</span>
-          </div>
-          <div className="flex justify-between text-charcoal-300">
-            <span>Pertes / échecs</span>
-            <span>{formatDzd(estimate.failures_dzd)}</span>
-          </div>
-          <div className="flex justify-between text-charcoal-300">
-            <span>Emballage</span>
-            <span>{formatDzd(estimate.packaging_dzd)}</span>
-          </div>
-          <div className="flex justify-between text-charcoal-300">
-            <span>Réserve retours</span>
-            <span>{formatDzd(estimate.return_reserve_dzd)}</span>
-          </div>
-          <div className="flex justify-between border-t border-charcoal-400/15 pt-1 font-semibold text-offwhite">
-            <span>Coût total estimé</span>
-            <span>{formatDzd(estimate.total_cost_dzd)}</span>
-          </div>
-          <div className="flex justify-between text-charcoal-200">
-            <span>Prix de vente</span>
-            <span>{formatDzd(estimate.price_dzd)}</span>
-          </div>
-          <div className="flex justify-between text-charcoal-200">
-            <span>Marge</span>
-            <span>{formatDzd(estimate.margin_dzd)}</span>
-          </div>
-          <div className="flex justify-between text-xs text-charcoal-400">
-            <span>Marge sur prix</span>
-            <span>{estimate.margin_pct != null ? `${estimate.margin_pct} %` : '—'}</span>
-          </div>
-          <div className="flex justify-between text-xs text-charcoal-400">
-            <span>Markup sur coût</span>
-            <span>{estimate.markup_pct != null ? `${estimate.markup_pct} %` : '—'}</span>
-          </div>
+          <div className="flex justify-between text-charcoal-300"><span>Matière</span><span>{formatDzd(estimate.material_dzd)}</span></div>
+          <div className="flex justify-between text-charcoal-300"><span>Machine</span><span>{formatDzd(estimate.machine_dzd)}</span></div>
+          <div className="flex justify-between text-charcoal-300"><span>Main-d'œuvre</span><span>{formatDzd(estimate.labour_dzd)}</span></div>
+          <div className="flex justify-between text-charcoal-300"><span>Pertes / échecs</span><span>{formatDzd(estimate.failures_dzd)}</span></div>
+          <div className="flex justify-between text-charcoal-300"><span>Emballage</span><span>{formatDzd(estimate.packaging_dzd)}</span></div>
+          <div className="flex justify-between text-charcoal-300"><span>Réserve retours</span><span>{formatDzd(estimate.return_reserve_dzd)}</span></div>
+          <div className="flex justify-between border-t border-charcoal-400/15 pt-1 font-semibold text-offwhite"><span>Coût total estimé</span><span>{formatDzd(estimate.total_cost_dzd)}</span></div>
+          <div className="flex justify-between text-charcoal-200"><span>Prix de vente</span><span>{formatDzd(estimate.price_dzd)}</span></div>
+          <div className="flex justify-between text-charcoal-200"><span>Marge</span><span>{formatDzd(estimate.margin_dzd)}</span></div>
+          <div className="flex justify-between text-xs text-charcoal-400"><span>Marge sur prix</span><span>{estimate.margin_pct != null ? `${estimate.margin_pct} %` : '—'}</span></div>
+          <div className="flex justify-between text-xs text-charcoal-400"><span>Markup sur coût</span><span>{estimate.markup_pct != null ? `${estimate.markup_pct} %` : '—'}</span></div>
           <p className="pt-1 text-xs text-charcoal-500">
             La marge et le markup sont deux indicateurs différents : ne les confondez pas.
           </p>

@@ -89,7 +89,7 @@ export default function App() {
             <Routes>
               <Route path="/admin" element={<AdminLogin />} />
               <Route
-                path="/admin/*"
+                path="/admin"
                 element={
                   <RequireOwner>
                     <AdminLayout />

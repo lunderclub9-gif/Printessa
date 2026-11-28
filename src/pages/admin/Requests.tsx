@@ -377,14 +377,30 @@ export default function AdminRequests() {
 
   const openFile = async (file: RequestFile) => {
     setError(null)
-    const { data, error: signError } = await supabase.storage
-      .from('custom-requests')
-      .createSignedUrl(file.storage_path, 600)
-    if (signError || !data) {
-      setError('Impossible de générer un lien temporaire pour ce fichier.')
+
+    // Open synchronously from the click handler so popup blockers do not
+    // discard the tab while the signed-URL request is in flight.
+    const openedWindow = window.open('about:blank', '_blank')
+    if (!openedWindow) {
+      setError('Autorisez les fenêtres contextuelles pour ouvrir les fichiers.')
       return
     }
-    window.open(data.signedUrl, '_blank', 'noopener,noreferrer')
+    openedWindow.opener = null
+
+    try {
+      const { data, error: signError } = await supabase.storage
+        .from('custom-requests')
+        .createSignedUrl(file.storage_path, 600)
+      if (signError || !data?.signedUrl) {
+        openedWindow.close()
+        setError('Impossible de générer un lien temporaire pour ce fichier.')
+        return
+      }
+      openedWindow.location.replace(data.signedUrl)
+    } catch {
+      openedWindow.close()
+      setError('Connexion interrompue pendant la préparation du fichier. Réessayez.')
+    }
   }
 
   const deleteRequest = async (request: RequestRow) => {

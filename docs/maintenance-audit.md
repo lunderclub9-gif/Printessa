@@ -138,8 +138,8 @@ or changing production data.
 
 ## Migration deployment blockers
 
-- In addition to the production migration-history mismatch, the repository has 20 migration files
-  but only 19 unique version identifiers: migrations 014 and 016 both start with
+- In addition to the production migration-history mismatch, the repository has 26 migration files (20 historical plus six draft forward migrations)
+  but only 25 unique version identifiers: migrations 014 and 016 both start with
   `20261122120000`. This was documented and CI now warns about duplicate identifiers. Per the
   preservation decision, the files were not renamed or rewritten; no migration deployment is safe
   until the conflict and remote history are reconciled.

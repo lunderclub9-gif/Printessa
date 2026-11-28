@@ -5,6 +5,15 @@
 CREATE INDEX IF NOT EXISTS idx_orders_phone_created
   ON public.orders (phone, created_at DESC);
 
+-- Keep failed tracking attempts rate-limited across different order numbers
+-- without storing the customer's phone number in the attempts table.
+ALTER TABLE public.tracking_attempts
+  ADD COLUMN IF NOT EXISTS phone_key bigint;
+
+CREATE INDEX IF NOT EXISTS idx_tracking_attempts_phone_key_created
+  ON public.tracking_attempts (phone_key, created_at DESC)
+  WHERE phone_key IS NOT NULL;
+
 CREATE OR REPLACE FUNCTION public.create_guest_order(p_payload jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -268,6 +277,7 @@ DECLARE
   v_number text := upper(btrim(coalesce(p_order_number, '')));
   v_phone text := right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 9);
   v_attempts integer;
+  v_phone_key bigint;
   v_result jsonb;
   v_order_exists boolean;
 BEGIN
@@ -276,12 +286,15 @@ BEGIN
     RAISE EXCEPTION 'COMMANDE_INTROUVABLE';
   END IF;
 
-  -- Count only failed attempts. Successful refreshes must not lock the customer
-  -- out of their own tracking page. Serialize checks for this order number.
-  PERFORM pg_advisory_xact_lock(hashtextextended('tracking:' || v_number, 0));
+  -- Count failed attempts by phone, not by order number: otherwise a caller
+  -- could bypass the limit by trying a different sequential order number.
+  -- hashtextextended avoids persisting the raw phone number in this log.
+  v_phone_key := hashtextextended(v_phone, 9175);
+  PERFORM pg_advisory_xact_lock(v_phone_key);
   SELECT count(*) INTO v_attempts
   FROM public.tracking_attempts
-  WHERE order_number = v_number AND created_at > now() - interval '15 minutes';
+  WHERE phone_key = v_phone_key
+    AND created_at > now() - interval '15 minutes';
 
   IF v_attempts >= 8 THEN
     -- Use the same public error as an unknown order number to avoid exposing
@@ -311,7 +324,7 @@ BEGIN
   IF v_result IS NULL THEN
     -- Unknown order numbers are not stored, preventing arbitrary-row growth.
     IF v_order_exists THEN
-      INSERT INTO public.tracking_attempts (order_number) VALUES (v_number);
+      INSERT INTO public.tracking_attempts (order_number, phone_key) VALUES (v_number, v_phone_key);
     END IF;
     RAISE EXCEPTION 'COMMANDE_INTROUVABLE';
   END IF;

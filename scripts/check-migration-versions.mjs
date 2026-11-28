@@ -16,7 +16,7 @@ const versions = new Map()
 let failed = false
 
 for (const file of files) {
-  const match = /^(\\d{14})_.+\\.sql$/.exec(file)
+  const match = /^([0-9]{14})_.+[.]sql$/.exec(file)
   if (!match) {
     console.error(`::error file=supabase/migrations/${file}::Migration filename must start with a valid 14-digit UTC timestamp followed by an underscore.`)
     failed = true

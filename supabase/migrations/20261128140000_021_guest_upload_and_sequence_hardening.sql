@@ -282,7 +282,3 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION public.create_custom_request(jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.create_custom_request(jsonb) TO anon, authenticated;
-
-
-REVOKE EXECUTE ON FUNCTION public.create_custom_request(jsonb) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.create_custom_request(jsonb) TO anon, authenticated;

@@ -203,16 +203,17 @@ or changing production data.
   IP/device-based bot protection; an attacker can rotate phone numbers. Add a trusted challenge or
   edge-layer rate limit before a high-traffic public launch.
 - The private custom-request Storage bucket now limits each idempotency-key folder to 10 objects,
-  validates the path belongs to the submitted request, and records the actual Storage MIME/size
-  rather than trusting browser metadata. This closes cross-request path attachment and simple
-  per-folder quota bypasses, but it is not a global/IP upload rate limit. A safe orphan-retention
-  policy is still required.
+  validates the path belongs to the submitted request, and compares extension/kind against Storage
+  MIME/size metadata. Important limitation: Storage MIME metadata is supplied with the upload and
+  is not byte-level content inspection. A trusted server/Edge Function validator is still needed
+  before treating uploaded content as safe. A safe orphan-retention policy is also required.
 - Product 3D models are now stored in a private bucket. Anonymous signed-URL reads are allowed
   only when the model is referenced by a published product; the owner retains access to draft
   models. The storefront now resolves temporary signed URLs before rendering.
 - The internal order-number sequence function is no longer executable by anon/authenticated API
-  roles. Tracking now counts failed attempts only, serializes checks per order number, and does not
-  store arbitrary unknown order numbers.
+  roles. Tracking counts failed attempts only, serializes checks by a phone-derived key, and does
+  not store arbitrary unknown order numbers; changing the order number no longer bypasses the
+  per-phone attempt limit.
 - A live policy comparison also identified 11 provably redundant owner SELECT policies that
   duplicate existing `FOR ALL` owner policies with the same role and predicate. They can be
   removed in a forward migration after isolated RLS regression tests; no production policies were
@@ -250,12 +251,18 @@ or changing production data.
 
 ## Latest server-side security work
 
-- Migration 021: bind custom-request uploads to the request idempotency key, cap each upload folder at 10 objects, validate filename/extension and compare the submitted metadata against Storage's actual MIME type and size. Restrict the upload policy to the expected object path shape. Revoke direct API execution of `next_order_number()`.
+- Migration 021: bind custom-request uploads to the request idempotency key, cap each upload folder at 10 objects, validate filename/extension and compare them with Storage MIME/size metadata. This metadata is not proof of file bytes; server-side content inspection remains open. Restrict the upload policy to the expected object path shape. Revoke direct API execution of `next_order_number()`.
 - Migration 022: make `product-models` private. Public signed reads are limited by RLS to objects referenced by published products; owner reads remain available. The storefront requests a one-hour signed URL for 3D previews.
-- Migration 023: serialize guest orders by normalized phone and cap to five COD orders per phone per ten minutes; cap custom requests to five per phone per hour. Tracking counts failed attempts rather than successful page refreshes and avoids writing arbitrary unknown order numbers.
-- Migration 024: persist whether each order line actually reserved stock, and whether that reservation came from a variant. Cancellation now restores the original stock source even if the owner later changes the product's made-to-order setting; it does not incorrectly credit a deleted variant's stock to its parent product. Legacy rows retain a best-effort fallback because their original reservation state was not stored.
+- Migration 023: serialize guest orders by normalized phone and cap to five COD orders per phone per ten minutes; cap custom requests to five per phone per hour. Tracking counts failed attempts rather than successful page refreshes, keys the limit by a phone-derived hash (not the submitted order number), and avoids writing arbitrary unknown order numbers.
+- Migration 024: persist whether each order line actually reserved stock, and whether that reservation came from a variant. Validation and decrement now target the same stock row; variants with a NULL stock override inherit the parent product stock. Reservation occurs while product/variant rows are locked, preventing duplicate cart lines from overselling. Missing delivery quotes are rejected before order creation. Cancellation restores the original stock source even if the owner later changes the made-to-order setting; deleted variants are not credited to the parent product. Legacy rows retain a best-effort fallback because their original reservation state was not stored. The storefront availability checks now use the same inherited-stock rule.
 - These migrations are drafts on the maintenance branch only. They have not been applied to any database. SQL/RLS/Storage behavior still needs execution against a disposable Supabase project before production use.
 - Rate limits are per phone, not per IP/device. They are abuse friction, not a complete CAPTCHA/bot defense. Orphan-upload cleanup and a trusted edge-level rate limit remain open.
+
+
+- Migration 025: remove anonymous EXECUTE grants from owner-only order, quote, request-deletion and owner-event RPCs while retaining authenticated execution for their internal owner checks. Revoke API-role execution from internal calculation/trigger helpers and pin the previously unpinned helper search paths. The explicit anon revoke for `set_order_status` is also included in migration 024.
+- Follow-up tracking review found that a per-order-number limit was bypassable by changing the submitted order number. Migration 023 now counts failures using a phone-derived bigint key, stores no raw phone in `tracking_attempts`, and uses an index for the rolling-window count.
+- Follow-up inventory review found that a variant with a NULL stock override could be validated against parent stock but decremented on the NULL variant row. The checkout SQL and catalogue/product detail now consistently inherit parent stock, and stock is decremented under row locks before order items are inserted (the transaction rolls back if later validation fails).
+- These changes remain draft SQL/source changes. No SQL migration has been applied to a database; validate the complete chain, grants, RLS, Storage behavior and trigger paths on a disposable Printessa Supabase project first.
 
 ## Guardrails
 

@@ -1,8 +1,8 @@
 type AvailabilityProduct = {
   made_to_order: boolean
-  stock_quantity: number
+  stock_quantity: number | null
   product_options?: { values?: { is_active: boolean }[] }[]
-  product_variants?: { stock_quantity: number; made_to_order: boolean | null; is_active: boolean }[]
+  product_variants?: { stock_quantity: number | null; made_to_order: boolean | null; is_active: boolean }[]
 }
 
 export function getProductAvailability(product: AvailabilityProduct): {
@@ -21,7 +21,7 @@ export function getProductAvailability(product: AvailabilityProduct): {
 
   const activeVariants = product.product_variants?.filter((variant) => variant.is_active) ?? []
   const available = activeVariants.some(
-    (variant) => (variant.made_to_order ?? product.made_to_order) || variant.stock_quantity > 0
+    (variant) => (variant.made_to_order ?? product.made_to_order) || (variant.stock_quantity ?? product.stock_quantity ?? 0) > 0
   )
   return {
     available,

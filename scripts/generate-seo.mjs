@@ -43,7 +43,7 @@ async function fetchOptionalSeoRows(table, query, label, missingColumns) {
     const missingColumn = error.code === '42703'
       || error.code === 'PGRST204'
       || (error.status === 400 && /column .* does not exist|could not find .*column/i.test(error.message))
-    const namesExpected = missingColumns.every((column) => error.message.includes(column))
+    const namesExpected = missingColumns.some((column) => error.message.includes(column))
     if (!missingColumn || !namesExpected) throw error
     console.warn(`[SEO] ${label} indisponible : appliquez la migration correspondante.`)
     return []

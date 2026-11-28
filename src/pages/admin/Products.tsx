@@ -67,7 +67,11 @@ export default function AdminProducts() {
 
       const { error: deleteError } = await supabase.from('products').delete().eq('id', product.id)
       if (deleteError) {
-        window.alert('Impossible de supprimer le produit. Vérifiez les dépendances et les autorisations.')
+        window.alert(
+          deleteError.message.includes('PRODUIT_COMMANDE_ACTIVE') || deleteError.message.includes('VARIANTE_COMMANDE_ACTIVE')
+            ? 'Ce produit est lié à une commande en cours. Annulez ou terminez cette commande avant de supprimer le produit.'
+            : 'Impossible de supprimer le produit. Vérifiez les dépendances et les autorisations.'
+        )
         return
       }
       productDeleted = true

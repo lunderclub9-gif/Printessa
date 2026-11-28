@@ -229,6 +229,18 @@ or changing production data.
 6. Add focused tests for each confirmed bug before or with its fix.
 7. Keep changes in this maintenance branch and require passing CI before considering the PR ready.
 
+## Additional whole-site fixes from the continued audit
+
+- Strengthened 3D upload validation: GLB files must have a complete GLB 2.0 header, matching declared file length, a JSON first chunk and valid glTF 2.0 asset metadata. Standalone GLTF JSON must also contain the required glTF 2.0 asset metadata. External resource references are rejected for both formats because the upload flow stores one model file only. Added focused unit tests for malformed documents and headers.
+- Owner profile loading now catches rejected network requests as well as Supabase-returned errors. A failed profile request releases the authentication loading gate and leaves the account without owner privileges rather than hanging the protected area.
+- The admin sidebar request badge now survives transient refresh failures and stale overlapping responses. It counts all new/reviewing custom requests, including the manual requests that intentionally have no automatic estimate.
+- Custom-request attachment removal now catches rejected Storage requests and keeps the attachment visible until removal is confirmed.
+- Unknown nested routes inside the owner area and storefront now redirect to a valid section entry instead of rendering an empty layout.
+- The public information page now has loading, error and retry states; external social links are restricted to HTTP(S) URLs.
+- Non-submit buttons in the reviewed navigation, category, product-editing and catalogue controls now explicitly declare `type="button"`, avoiding accidental form submission defaults.
+- The owner sidebar's background request count refresh and the public information-page settings load no longer create unhandled promise rejections when the network is interrupted.
+- Latest successful CI on the then-current maintenance head `95f0e72c703a5b56e3ca8ea8734b6500d1146357`: lint, typecheck, unit tests and production build passed; npm audit reported zero vulnerabilities. This verification applies to that commit only; newer changes must pass CI again.
+
 ## Guardrails
 
 - Do not modify the original LUNDER repository.

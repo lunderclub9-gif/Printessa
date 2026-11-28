@@ -156,7 +156,7 @@ export default function AdminCategories() {
     <div className="animate-fade-in">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold text-offwhite">Catégories</h1>
-        <button onClick={() => setShowForm(!showForm)} className="btn-primary">
+        <button type="button" onClick={() => setShowForm(!showForm)} className="btn-primary">
           <Plus className="h-4 w-4" />
           {showForm ? 'Annuler' : 'Ajouter une catégorie'}
         </button>
@@ -224,11 +224,11 @@ export default function AdminCategories() {
                 </div>
               </div>
               <div className="mt-4 flex gap-2">
-                <button onClick={() => handleEdit(cat)} className="btn-ghost text-xs">
+                <button type="button" onClick={() => handleEdit(cat)} className="btn-ghost text-xs">
                   <Pencil className="h-3.5 w-3.5" />
                   Modifier
                 </button>
-                <button onClick={() => handleDelete(cat.id)} className="btn-ghost text-xs hover:text-brand-red">
+                <button type="button" onClick={() => handleDelete(cat.id)} className="btn-ghost text-xs hover:text-brand-red">
                   <Trash2 className="h-3.5 w-3.5" />
                   Supprimer
                 </button>

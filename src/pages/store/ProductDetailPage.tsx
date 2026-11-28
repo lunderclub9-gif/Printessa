@@ -259,7 +259,7 @@ export default function ProductDetailPage() {
   }
 
   const madeToOrder = matchedVariant?.made_to_order ?? product.made_to_order
-  const stockQuantity = matchedVariant ? matchedVariant.stock_quantity : product.stock_quantity
+  const stockQuantity = matchedVariant?.stock_quantity ?? product.stock_quantity
   const displayPrice = matchedVariant?.price_dzd ?? product.price_dzd
   const allOptionsSelected = selectableOptions.every((option) => Boolean(selection[option.id]))
   const combinationAvailable = selectableOptions.length === 0 || (allOptionsSelected && matchedVariant !== null)

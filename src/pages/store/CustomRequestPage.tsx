@@ -79,7 +79,7 @@ export default function CustomRequestPage() {
   const idempotencyKey = useRef<string>(
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
       ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+      : `${Date.now()}-${Math.random().toString(36).slice(2).padEnd(16, '0')}`
   )
   // Les uploads sont stockés dans le dossier de la clé d'idempotence :
   // la RPC peut ainsi prouver qu'ils appartiennent à cette demande.

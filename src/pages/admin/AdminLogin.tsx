@@ -68,11 +68,15 @@ export default function AdminLogin() {
         return
       }
 
-      // L'échec de journalisation ne doit pas empêcher le propriétaire de se connecter.
-      const { error: auditError } = await supabase.rpc('log_owner_event', {
-        p_action: 'proprietaire.connexion',
-      })
-      if (auditError) console.warn('[LUNDER] journalisation de connexion indisponible')
+      // L'échec de journalisation ne doit jamais empêcher le propriétaire de se connecter.
+      try {
+        const { error: auditError } = await supabase.rpc('log_owner_event', {
+          p_action: 'proprietaire.connexion',
+        })
+        if (auditError) console.warn('[LUNDER] journalisation de connexion indisponible')
+      } catch {
+        console.warn('[LUNDER] journalisation de connexion indisponible')
+      }
 
       navigate('/admin/dashboard')
     } catch {

@@ -102,7 +102,7 @@ const RPC_MESSAGES: Record<string, string> = {
 /** Traduit un code d'erreur remonté par une fonction Postgres en message français. */
 export function orderErrorMessage(rawMessage: string | undefined | null, fallback: string): string {
   if (!rawMessage) return fallback
-  const code = Object.keys(RPC_MESSAGES).find((key) => rawMessage.includes(key))
+  const code = Object.keys(RPC_MESSAGES).sort((a, b) => b.length - a.length).find((key) => rawMessage.includes(key))
   return code ? RPC_MESSAGES[code] : fallback
 }
 

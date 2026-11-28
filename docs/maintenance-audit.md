@@ -250,7 +250,7 @@ or changing production data.
 - The public information page now has loading, error and retry states; external social links are restricted to HTTP(S) URLs.
 - Non-submit buttons in the reviewed navigation, category, product-editing and catalogue controls now explicitly declare `type="button"`, avoiding accidental form submission defaults.
 - The owner sidebar's background request count refresh and the public information-page settings load no longer create unhandled promise rejections when the network is interrupted.
-- Latest successful full CI on maintenance commit `71959772e038d3463c2a87b1c5d8299151dd1376`: lint, typecheck, unit tests and production build passed; npm audit reported zero vulnerabilities. This run includes the stock, tracking, deletion-guard, owner-RPC grant and SECURITY DEFINER search-path changes; it does not execute SQL against PostgreSQL.
+- Latest successful full CI on maintenance commit `2a4b1508f5f742660749554352537e0aa26cc208`: migration-version report, dependency security gate, lint, typecheck, unit tests and production build passed; npm audit reported zero vulnerabilities. This run includes migrations 021–027, the tracking counter correction, inventory deletion guards and Vercel configuration validation; it does not execute SQL against PostgreSQL.
 
 ## Latest server-side security work
 

@@ -74,7 +74,7 @@ const RPC_MESSAGES: Record<string, string> = {
   FICHIER_INVALIDE: 'Un fichier joint ne correspond pas à cette demande.',
   NOM_FICHIER_INVALIDE: 'Le nom de l’un des fichiers est invalide.',
   TAILLE_FICHIER_INVALIDE: 'Un fichier est vide ou dépasse la taille maximale autorisée.',
-  TYPE_FICHIER_INVALIDE: 'Le format réel d’un fichier ne correspond pas à son extension.',
+  TYPE_FICHIER_INVALIDE: 'Le type MIME déclaré d’un fichier ne correspond pas à son extension.',
   COMMANDE_NON_SUPPRIMABLE: 'Cette commande ne peut pas être supprimée dans son état actuel.',
   COMMANDE_NON_LIVREE: 'Seule une commande livrée peut être supprimée définitivement.',
   LIVRAISON_REQUISE: 'Les informations de livraison sont requises.',

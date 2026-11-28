@@ -944,7 +944,11 @@ export default function AdminProductEdit() {
     try {
       const { error: deleteError } = await supabase.from('product_variants').delete().eq('id', variantId)
       if (deleteError) {
-        setError('Impossible de supprimer cette variante.')
+        setError(
+          deleteError.message.includes('VARIANTE_COMMANDE_ACTIVE')
+            ? 'Cette variante est réservée par une commande en cours. Annulez ou terminez cette commande avant de supprimer la variante.'
+            : 'Impossible de supprimer cette variante.'
+        )
         return
       }
       if (variant?.image_url) {

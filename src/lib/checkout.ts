@@ -68,6 +68,11 @@ const RPC_MESSAGES: Record<string, string> = {
   TRANSITION_INVALIDE: 'Cette modification de statut est impossible.',
   ACCES_REFUSE: 'Accès refusé.',
   CLE_IDEMPOTENCE_MANQUANTE: 'Erreur technique. Rechargez la page et réessayez.',
+  CLE_IDEMPOTENCE_INVALIDE: 'La demande a expiré. Rechargez la page et réessayez.',
+  FICHIER_INVALIDE: 'Un fichier joint ne correspond pas à cette demande.',
+  NOM_FICHIER_INVALIDE: 'Le nom de l’un des fichiers est invalide.',
+  TAILLE_FICHIER_INVALIDE: 'Un fichier est vide ou dépasse la taille maximale autorisée.',
+  TYPE_FICHIER_INVALIDE: 'Le format réel d’un fichier ne correspond pas à son extension.'
   COMMANDE_NON_SUPPRIMABLE: 'Cette commande ne peut pas être supprimée dans son état actuel.',
   COMMANDE_NON_LIVREE: 'Seule une commande livrée peut être supprimée définitivement.',
   LIVRAISON_REQUISE: 'Les informations de livraison sont requises.',

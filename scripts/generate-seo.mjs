@@ -6,7 +6,9 @@ const anonKey = process.env.VITE_SUPABASE_ANON_KEY
 const configuredSiteUrl = process.env.VITE_SITE_URL?.trim()
 
 if (!supabaseUrl || !anonKey) {
-  console.warn('[SEO] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY manquants : génération SEO dynamique ignorée.')
+  const message = '[SEO] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY manquants : le storefront ne peut pas fonctionner sans sa configuration Supabase.'
+  if (process.env.VERCEL === '1') throw new Error(message)
+  console.warn(message + ' Génération SEO ignorée pour un build local non configuré.')
   process.exit(0)
 }
 
@@ -20,7 +22,9 @@ const settings = await fetchRows('store_settings', 'select=key,value&key=in.(seo
 const settingsMap = Object.fromEntries(settings.map((row) => [row.key, row.value ?? '']))
 const siteUrl = (configuredSiteUrl || settingsMap.seo_site_url || '').replace(/\/$/, '')
 if (!/^https:\/\/[\w.-]+(?:\.[\w.-]+)+(?:\/.*)?$/i.test(siteUrl)) {
-  console.warn('[SEO] URL publique absente/invalide. Renseignez VITE_SITE_URL ou Paramètres > Référencement > URL publique du site.')
+  const message = '[SEO] URL publique absente/invalide. Renseignez VITE_SITE_URL ou Paramètres > Référencement > URL publique du site.'
+  if (process.env.VERCEL === '1') throw new Error(message)
+  console.warn(message + ' Génération SEO ignorée pour un build local.')
   process.exit(0)
 }
 

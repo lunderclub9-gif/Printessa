@@ -379,13 +379,24 @@ GRANT EXECUTE ON FUNCTION public.create_custom_request(jsonb) TO anon, authentic
     IF v_actual_size IS NULL OR v_actual_size <= 0 OR v_actual_size > 26214400 THEN
       RAISE EXCEPTION 'TAILLE_FICHIER_INVALIDE';
     END IF;
+    IF v_actual_mime IS NULL THEN
+      RAISE EXCEPTION 'TYPE_FICHIER_INVALIDE';
+    END IF;
+    IF
+      (right(v_file->>'path', 4) IN ('.jpg', '.png', '.obj', '.stl') AND
+        v_actual_mime NOT IN ('image/jpeg', 'image/png', 'model/obj', 'model/stl')) OR
+      (right(v_file->>'path', 5) = '.jpeg' AND v_actual_mime <> 'image/jpeg') OR
+      (right(v_file->>'path', 5) = '.webp' AND v_actual_mime <> 'image/webp') OR
+      (right(v_file->>'path', 5) = '.avif' AND v_actual_mime <> 'image/avif') OR
+      (right(v_file->>'path', 4) = '.glb' AND v_actual_mime <> 'model/gltf-binary') OR
+      (right(v_file->>'path', 5) = '.gltf' AND v_actual_mime <> 'model/gltf+json')
+    THEN
+      RAISE EXCEPTION 'TYPE_FICHIER_INVALIDE';
+    END IF;
     IF v_file->>'kind' = 'image' AND v_actual_mime NOT IN ('image/jpeg', 'image/png', 'image/webp', 'image/avif') THEN
       RAISE EXCEPTION 'TYPE_FICHIER_INVALIDE';
     END IF;
-    IF v_file->>'kind' = 'model' AND v_actual_mime NOT IN (
-      'model/gltf-binary', 'model/gltf+json', 'model/stl', 'model/obj',
-      'application/octet-stream', 'text/plain'
-    ) THEN
+    IF v_file->>'kind' = 'model' AND v_actual_mime NOT IN ('model/gltf-binary', 'model/gltf+json', 'model/stl', 'model/obj') THEN
       RAISE EXCEPTION 'TYPE_FICHIER_INVALIDE';
     END IF;
 

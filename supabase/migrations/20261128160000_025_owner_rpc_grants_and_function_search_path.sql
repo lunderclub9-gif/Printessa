@@ -8,7 +8,7 @@ DECLARE
   v_function record;
 BEGIN
   FOR v_function IN
-    SELECT p.oid::regprocedure AS signature, p.proname
+    SELECT p.oid::regprocedure AS signature
     FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
@@ -33,13 +33,9 @@ BEGIN
       'REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon',
       v_function.signature
     );
-    EXECUTE format(
-      'ALTER FUNCTION %s SET search_path = pg_catalog, public, pg_temp',
-      v_function.signature
-    );
   END LOOP;
 
-  -- These are internal calculation/trigger helpers, not browser RPCs.
+  -- Helpers internes : retirer l'accès API et fixer leur search_path.
   FOR v_function IN
     SELECT p.oid::regprocedure AS signature
     FROM pg_proc p
@@ -70,39 +66,9 @@ BEGIN
 END;
 $$;
 
--- Pin the three functions identified in the read-only audit as having no
--- function-level search_path. pg_catalog is first to prevent object shadowing.
-ALTER FUNCTION public.update_updated_at()
-  SET search_path = pg_catalog, public, pg_temp;
-
-ALTER FUNCTION public.next_order_number()
-  SET search_path = pg_catalog, public, pg_temp;
-
-ALTER FUNCTION public.customer_quote_breakdown(jsonb)
-  SET search_path = pg_catalog, public, pg_temp;
-
--- The calculation helper is SECURITY DEFINER and must not be directly exposed.
-DO $$
-DECLARE
-  v_signature regprocedure;
-BEGIN
-  FOR v_signature IN
-    SELECT p.oid::regprocedure
-    FROM pg_proc p
-    JOIN pg_namespace n ON n.oid = p.pronamespace
-    WHERE n.nspname = 'public'
-      AND p.proname = 'manufacturing_calculate_full'
-  LOOP
-    EXECUTE format(
-      'ALTER FUNCTION %s SET search_path = pg_catalog, public, pg_temp',
-      v_signature
-    );
-  END LOOP;
-END;
-$$;
-
 -- Apply the same safe path to every SECURITY DEFINER function in the exposed
 -- public schema, including guest RPCs and the is_owner() policy helper.
+-- This single pass also covers owner RPCs and manufacturing_calculate_full().
 DO $$
 DECLARE
   v_signature regprocedure;

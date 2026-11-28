@@ -52,7 +52,10 @@ BEGIN
         'next_order_number',
         'audit_row',
         'expire_previous_custom_quotes',
-        'guard_custom_request_status'
+        'guard_custom_request_status',
+        'handle_new_user',
+        'prevent_role_change',
+        'set_order_item_variant_label'
       ])
   LOOP
     EXECUTE format(

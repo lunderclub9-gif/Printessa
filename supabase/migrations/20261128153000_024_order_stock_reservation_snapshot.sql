@@ -3,7 +3,8 @@
 -- même si le propriétaire modifie ensuite le mode de fabrication du produit.
 
 ALTER TABLE public.order_items
-  ADD COLUMN IF NOT EXISTS stock_reserved boolean;
+  ADD COLUMN IF NOT EXISTS stock_reserved boolean,
+  ADD COLUMN IF NOT EXISTS stock_reserved_from_variant boolean;
 
 CREATE OR REPLACE FUNCTION public.create_guest_order(p_payload jsonb)
 RETURNS jsonb
@@ -218,7 +219,7 @@ BEGIN
   FOR v_line IN SELECT * FROM jsonb_array_elements(v_lines) LOOP
     INSERT INTO order_items (
       order_id, product_id, variant_id, product_name, variant_label, sku,
-      unit_price_dzd, quantity, line_total_dzd, stock_reserved
+      unit_price_dzd, quantity, line_total_dzd, stock_reserved, stock_reserved_from_variant
     ) VALUES (
       v_order_id,
       (v_line.value->>'product_id')::uuid,
@@ -229,7 +230,9 @@ BEGIN
       (v_line.value->>'unit_price_dzd')::integer,
       (v_line.value->>'quantity')::integer,
       (v_line.value->>'line_total_dzd')::integer,
+      (v_line.value->>'track_stock')::boolean,
       (v_line.value->>'track_stock')::boolean
+        AND nullif(v_line.value->>'variant_id', '') IS NOT NULL
     );
 
     IF (v_line.value->>'track_stock')::boolean THEN
@@ -294,6 +297,7 @@ BEGIN
   IF p_status = 'cancelled' THEN
     FOR v_item IN
       SELECT i.product_id, i.variant_id, i.quantity, i.stock_reserved,
+             i.stock_reserved_from_variant,
              p.made_to_order AS product_mto,
              pv.made_to_order AS variant_mto
       FROM order_items i
@@ -303,10 +307,21 @@ BEGIN
     LOOP
       -- On ne restitue que ce qui avait été réservé : la variante si sa propre
       -- politique de stock s'appliquait, sinon le produit.
-      IF v_item.stock_reserved IS TRUE OR (
-        v_item.stock_reserved IS NULL
-        AND coalesce(v_item.variant_mto, v_item.product_mto) = false
-      ) THEN
+      IF v_item.stock_reserved IS TRUE THEN
+        IF v_item.stock_reserved_from_variant IS TRUE THEN
+          -- If the variant was deleted, its id was set to NULL by the FK:
+          -- never credit that reservation to the parent product by mistake.
+          UPDATE product_variants
+          SET stock_quantity = stock_quantity + v_item.quantity
+          WHERE id = v_item.variant_id;
+        ELSE
+          UPDATE products
+          SET stock_quantity = stock_quantity + v_item.quantity
+          WHERE id = v_item.product_id;
+        END IF;
+      ELSIF v_item.stock_reserved IS NULL
+        AND coalesce(v_item.variant_mto, v_item.product_mto) = false THEN
+        -- Legacy rows predate reservation snapshots; retain their old fallback.
         IF v_item.variant_id IS NOT NULL THEN
           UPDATE product_variants
           SET stock_quantity = stock_quantity + v_item.quantity

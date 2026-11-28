@@ -148,6 +148,11 @@ export default function CustomRequestStatusPage() {
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <h1 className="text-xl font-semibold text-offwhite">Demande introuvable</h1>
         <p className="mt-2 text-sm text-charcoal-400">{error}</p>
+        {token && (
+          <button type="button" onClick={() => void load()} className="btn-secondary mt-6">
+            Réessayer
+          </button>
+        )}
         <Link to="/boutique/sur-mesure" className="btn-primary mt-6">
           Nouvelle demande
         </Link>

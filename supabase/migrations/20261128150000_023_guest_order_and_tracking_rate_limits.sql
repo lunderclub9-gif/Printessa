@@ -18,7 +18,7 @@ CREATE OR REPLACE FUNCTION public.create_guest_order(p_payload jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_key text := nullif(btrim(coalesce(p_payload->>'idempotency_key', '')), '');
@@ -271,7 +271,7 @@ CREATE OR REPLACE FUNCTION public.track_order(p_order_number text, p_phone text)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_number text := upper(btrim(coalesce(p_order_number, '')));

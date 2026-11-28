@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { Printer, Lock, Mail, Loader2, AlertCircle } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { isPostHogEnabled, posthogLogger } from '@/lib/posthog'
-import { Navigate } from 'react-router-dom'
 
 export default function AdminLogin() {
   const { isOwner, loading } = useAuth()

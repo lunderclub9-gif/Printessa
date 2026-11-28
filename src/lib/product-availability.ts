@@ -14,7 +14,7 @@ export function getProductAvailability(product: AvailabilityProduct): {
   ) ?? false
   if (!hasSelectableOptions) {
     if (product.made_to_order) return { available: true, label: 'Sur commande' }
-    return product.stock_quantity > 0
+    return (product.stock_quantity ?? 0) > 0
       ? { available: true, label: 'En stock' }
       : { available: false, label: 'Épuisé' }
   }

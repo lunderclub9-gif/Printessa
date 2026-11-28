@@ -41,6 +41,7 @@ BEGIN
     FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
+      AND NOT p.prosecdef
       AND p.proname = ANY (ARRAY[
         'manufacturing_calculate_full',
         'customer_quote_breakdown',

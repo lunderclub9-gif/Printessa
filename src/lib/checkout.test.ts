@@ -57,6 +57,7 @@ describe('orderErrorMessage', () => {
     expect(orderErrorMessage('TAILLE_FICHIER_INVALIDE', 'Erreur')).toContain('taille')
     expect(orderErrorMessage('TROP_DE_COMMANDES', 'Erreur')).toContain('commandes')
     expect(orderErrorMessage('TROP_DEMANDES', 'Erreur')).toContain('demandes')
+    expect(orderErrorMessage('CLE_IDEMPOTENCE_INVALIDE', 'Erreur')).toContain('Rechargez')
   })
 
   it('retourne le message de repli pour un code inconnu ou absent', () => {

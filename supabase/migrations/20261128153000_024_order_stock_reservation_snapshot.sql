@@ -178,7 +178,7 @@ BEGIN
         SET stock_quantity = stock_quantity - v_qty
         WHERE id = v_variant_id;
       ELSE
-        IF v_product.stock_quantity < v_qty THEN
+        IF coalesce(v_product.stock_quantity, 0) < v_qty THEN
           RAISE EXCEPTION 'STOCK_INSUFFISANT';
         END IF;
         UPDATE products
@@ -203,7 +203,16 @@ BEGIN
   END LOOP;
 
   -- Delivery price comes only from the database (never from the browser).
+  IF v_method NOT IN ('domicile', 'stopdesk') THEN
+    RAISE EXCEPTION 'METHODE_LIVRAISON_INVALIDE';
+  END IF;
   SELECT * INTO v_rate FROM quote_delivery(v_wilaya, v_commune, v_method);
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'LIVRAISON_INDISPONIBLE';
+  END IF;
+  IF v_rate.price_dzd IS NULL THEN
+    RAISE EXCEPTION 'LIVRAISON_INDISPONIBLE';
+  END IF;
 
   IF v_method = 'stopdesk' THEN
     IF v_pickup IS NULL THEN
@@ -238,7 +247,7 @@ BEGIN
   )
   RETURNING id, tracking_token, customer_name INTO v_order_id, v_token, v_order_name;
 
-  -- Pass 2: snapshot lines, then reserve stock (the rows are still locked).
+  -- Pass 2: persist the already-reserved stock snapshots.
   FOR v_line IN SELECT * FROM jsonb_array_elements(v_lines) LOOP
     INSERT INTO order_items (
       order_id, product_id, variant_id, product_name, variant_label, sku,

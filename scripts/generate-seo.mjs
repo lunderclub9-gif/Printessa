@@ -98,11 +98,11 @@ const esc = (value = '') => String(value).replace(/&/g, '&amp;').replace(/</g, '
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
 function pageHtml({ title, description, keywords = [], canonical, image, schema, type = 'website' }) {
   let html = template
-  html = html.replace(/<title>[\\s\\S]*?<\\/title>/i, `<title>${esc(title)}</title>`)
-  html = html.replace(/<meta\\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${esc(description)}" />`)
-  html = html.replace(/<meta\\s+property=["']og:[^>]*>/gi, '')
-  html = html.replace(/<meta\\s+name=["']twitter:[^>]*>/gi, '')
-  html = html.replace(/<link\\s+rel=["']canonical["'][^>]*>/gi, '')
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`)
+  html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${esc(description)}" />`)
+  html = html.replace(/<meta\s+property=["']og:[^>]*>/gi, '')
+  html = html.replace(/<meta\s+name=["']twitter:[^>]*>/gi, '')
+  html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/gi, '')
   const extras = [
     `<meta name="keywords" content="${esc(keywords.join(', '))}" />`,
     `<link rel="canonical" href="${esc(canonical)}" />`,
@@ -116,8 +116,8 @@ function pageHtml({ title, description, keywords = [], canonical, image, schema,
     `<meta name="twitter:description" content="${esc(description)}" />`,
     ...(image ? [`<meta name="twitter:image" content="${esc(image)}" />`] : []),
     `<script type="application/ld+json">${jsonLd(schema)}</script>`,
-  ].join('\\n    ')
-  return html.replace('</head>', `    ${extras}\\n  </head>`)
+  ].join('\n    ')
+  return html.replace('</head>', `    ${extras}\n  </head>`)
 }
 
 const globalTitle = settingsMap.seo_title || `LUNDER'S 3D STUDIO — Impression 3D en Algérie`
@@ -184,7 +184,7 @@ for (const category of categories) {
   urls.push({ loc: categoryUrl, changefreq: 'weekly', priority: '0.7' })
 }
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n${urls.map((item) => `  <url><loc>${esc(item.loc)}</loc>${item.lastmod ? `<lastmod>${new Date(item.lastmod).toISOString().slice(0, 10)}</lastmod>` : ''}<changefreq>${item.changefreq}</changefreq><priority>${item.priority}</priority></url>`).join('\\n')}\\n</urlset>\\n`
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((item) => `  <url><loc>${esc(item.loc)}</loc>${item.lastmod ? `<lastmod>${new Date(item.lastmod).toISOString().slice(0, 10)}</lastmod>` : ''}<changefreq>${item.changefreq}</changefreq><priority>${item.priority}</priority></url>`).join('\n')}\n</urlset>\n`
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap)
-fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\\nAllow: /boutique/\\nDisallow: /admin\\nDisallow: /boutique/panier\\nDisallow: /boutique/commande\\nDisallow: /boutique/suivi\\nSitemap: ${siteUrl}/sitemap.xml\\n`)
+fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /boutique/\nDisallow: /admin\nDisallow: /boutique/panier\nDisallow: /boutique/commande\nDisallow: /boutique/suivi\nSitemap: ${siteUrl}/sitemap.xml\n`)
 console.log(`[SEO] Pages statiques générées : ${products.length} produits, ${categories.length} catégories. Sitemap et robots.txt prêts.`)

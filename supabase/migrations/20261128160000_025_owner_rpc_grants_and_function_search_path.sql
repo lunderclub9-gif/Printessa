@@ -66,7 +66,7 @@ BEGIN
     END IF;
   END LOOP;
 END;
-$;
+$$;
 
 -- Apply the same safe path to every SECURITY DEFINER function in the exposed
 -- public schema, including guest RPCs and the is_owner() policy helper.

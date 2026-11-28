@@ -76,16 +76,16 @@ export default function CustomRequestPage() {
   const [created, setCreated] = useState<CreatedRequest | null>(null)
   const ticketBarcodeRef = useRef<SVGSVGElement>(null)
 
-  const folder = useRef<string>(
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}`
-  )
-  const uploadLock = useRef(false)
-  const estimateRequestSequence = useRef(0)
   const idempotencyKey = useRef<string>(
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`
   )
+  // Les uploads sont stockés dans le dossier de la clé d'idempotence :
+  // la RPC peut ainsi prouver qu'ils appartiennent à cette demande.
+  const folder = useRef<string>(idempotencyKey.current)
+  const uploadLock = useRef(false)
+  const estimateRequestSequence = useRef(0)
 
   useEffect(() => {
     let active = true

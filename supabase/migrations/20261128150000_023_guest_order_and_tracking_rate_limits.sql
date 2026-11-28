@@ -4,6 +4,11 @@
 -- Les échecs de suivi sont comptabilisés sans exception SQL, afin que la
 -- transaction valide réellement le compteur même lorsque la commande est inconnue.
 
+-- Le suivi historique utilisait tracking_attempts (migration 005). La fonction
+-- track_order ci-dessous ne le consulte plus : le compteur persistant remplace
+-- entièrement cette ancienne table temporaire.
+DROP TABLE IF EXISTS public.tracking_attempts;
+
 CREATE INDEX IF NOT EXISTS idx_orders_phone_created
   ON public.orders (phone, created_at DESC);
 

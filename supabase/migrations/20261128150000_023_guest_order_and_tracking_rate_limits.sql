@@ -60,7 +60,7 @@ SET search_path = pg_catalog, public, pg_temp
 AS $$
 DECLARE
   v_number text := upper(btrim(coalesce(p_order_number, '')));
-  v_phone text := right(regexp_replace(coalesce(p_phone, ''), '\\D', '', 'g'), 9);
+  v_phone text := right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 9);
   v_phone_key bigint;
   v_attempts integer := 0;
   v_result jsonb;
@@ -103,7 +103,7 @@ BEGIN
   INTO v_result
   FROM public.orders o
   WHERE o.order_number = v_number
-    AND right(regexp_replace(o.phone, '\\D', '', 'g'), 9) = v_phone;
+    AND right(regexp_replace(o.phone, '\D', '', 'g'), 9) = v_phone;
 
   IF v_result IS NULL THEN
     PERFORM public.record_tracking_failure(v_phone_key);

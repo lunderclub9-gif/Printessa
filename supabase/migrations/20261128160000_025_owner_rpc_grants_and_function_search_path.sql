@@ -25,6 +25,7 @@ BEGIN
         'delete_delivered_order',
         'set_order_status',
         'log_owner_event',
+        'owner_dashboard_stats',
         'product_cost_estimate'
       ])
   LOOP

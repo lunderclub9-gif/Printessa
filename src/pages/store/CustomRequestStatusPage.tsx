@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -70,9 +70,13 @@ export default function CustomRequestStatusPage() {
   const [busyToken, setBusyToken] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const loadSequence = useRef(0)
 
   const load = useCallback(async () => {
+    const sequence = ++loadSequence.current
+    setLoading(true)
     if (!token) {
+      setRequest(null)
       setError('Lien incomplet.')
       setLoading(false)
       return
@@ -81,21 +85,28 @@ export default function CustomRequestStatusPage() {
       const { data, error: rpcError } = await supabase.rpc('get_custom_request_by_token', {
         p_token: token,
       })
+      if (sequence !== loadSequence.current) return
       if (rpcError || !data) {
+        setRequest(null)
         setError(orderErrorMessage(rpcError?.message, 'Demande introuvable.'))
       } else {
         setError(null)
         setRequest(data as RequestView)
       }
     } catch {
-      setError('Connexion interrompue. Vérifiez votre connexion puis rechargez le suivi.')
+      if (sequence === loadSequence.current) {
+        setError('Connexion interrompue. Vérifiez votre connexion puis rechargez le suivi.')
+      }
     } finally {
-      setLoading(false)
+      if (sequence === loadSequence.current) setLoading(false)
     }
   }, [token])
 
   useEffect(() => {
-    load()
+    void load()
+    return () => {
+      loadSequence.current += 1
+    }
   }, [load])
 
   const decide = async (quote: Quote, decision: 'accept' | 'cancel') => {

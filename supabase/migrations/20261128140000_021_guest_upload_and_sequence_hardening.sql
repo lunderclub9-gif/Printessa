@@ -1,7 +1,7 @@
 -- 021 — sécurisation des dépôts invités et des fonctions internes
 -- Les fichiers invités sont rattachés à une seule clé de demande, avec une
--- limite serveur de 10 objets par dossier. Les métadonnées stockées viennent
--- de Storage, jamais du navigateur.
+-- limite serveur de 10 objets par dossier. Le MIME et la taille sont lus dans
+-- les métadonnées Storage ; le MIME déclaré ne constitue pas une inspection des octets.
 
 CREATE INDEX IF NOT EXISTS idx_custom_requests_phone_created
   ON public.custom_requests (phone, created_at DESC);
@@ -226,34 +226,34 @@ BEGIN
     SELECT
       coalesce(o.metadata->>'mimetype', o.metadata->>'contentType'),
       nullif(o.metadata->>'size', '')::bigint
-    INTO v_actual_mime, v_actual_size
+    INTO v_storage_mime, v_storage_size
     FROM storage.objects o
     WHERE o.bucket_id = 'custom-requests' AND o.name = v_file->>'path';
 
     IF NOT FOUND THEN RAISE EXCEPTION 'FICHIER_INTROUVABLE'; END IF;
-    IF v_actual_size IS NULL OR v_actual_size <= 0 OR v_actual_size > 26214400 THEN
+    IF v_storage_size IS NULL OR v_storage_size <= 0 OR v_storage_size > 26214400 THEN
       RAISE EXCEPTION 'TAILLE_FICHIER_INVALIDE';
     END IF;
-    IF v_actual_mime IS NULL THEN
+    IF v_storage_mime IS NULL THEN
       RAISE EXCEPTION 'TYPE_FICHIER_INVALIDE';
     END IF;
     IF
-      (right(v_file->>'path', 4) = '.jpg' AND v_actual_mime <> 'image/jpeg') OR
-      (right(v_file->>'path', 4) = '.png' AND v_actual_mime <> 'image/png') OR
-      (right(v_file->>'path', 4) = '.obj' AND v_actual_mime <> 'model/obj') OR
-      (right(v_file->>'path', 4) = '.stl' AND v_actual_mime <> 'model/stl') OR
-      (right(v_file->>'path', 5) = '.jpeg' AND v_actual_mime <> 'image/jpeg') OR
-      (right(v_file->>'path', 5) = '.webp' AND v_actual_mime <> 'image/webp') OR
-      (right(v_file->>'path', 5) = '.avif' AND v_actual_mime <> 'image/avif') OR
-      (right(v_file->>'path', 4) = '.glb' AND v_actual_mime <> 'model/gltf-binary') OR
-      (right(v_file->>'path', 5) = '.gltf' AND v_actual_mime <> 'model/gltf+json')
+      (right(v_file->>'path', 4) = '.jpg' AND v_storage_mime <> 'image/jpeg') OR
+      (right(v_file->>'path', 4) = '.png' AND v_storage_mime <> 'image/png') OR
+      (right(v_file->>'path', 4) = '.obj' AND v_storage_mime <> 'model/obj') OR
+      (right(v_file->>'path', 4) = '.stl' AND v_storage_mime <> 'model/stl') OR
+      (right(v_file->>'path', 5) = '.jpeg' AND v_storage_mime <> 'image/jpeg') OR
+      (right(v_file->>'path', 5) = '.webp' AND v_storage_mime <> 'image/webp') OR
+      (right(v_file->>'path', 5) = '.avif' AND v_storage_mime <> 'image/avif') OR
+      (right(v_file->>'path', 4) = '.glb' AND v_storage_mime <> 'model/gltf-binary') OR
+      (right(v_file->>'path', 5) = '.gltf' AND v_storage_mime <> 'model/gltf+json')
     THEN
       RAISE EXCEPTION 'TYPE_FICHIER_INVALIDE';
     END IF;
-    IF v_file->>'kind' = 'image' AND v_actual_mime NOT IN ('image/jpeg', 'image/png', 'image/webp', 'image/avif') THEN
+    IF v_file->>'kind' = 'image' AND v_storage_mime NOT IN ('image/jpeg', 'image/png', 'image/webp', 'image/avif') THEN
       RAISE EXCEPTION 'TYPE_FICHIER_INVALIDE';
     END IF;
-    IF v_file->>'kind' = 'model' AND v_actual_mime NOT IN ('model/gltf-binary', 'model/gltf+json', 'model/stl', 'model/obj') THEN
+    IF v_file->>'kind' = 'model' AND v_storage_mime NOT IN ('model/gltf-binary', 'model/gltf+json', 'model/stl', 'model/obj') THEN
       RAISE EXCEPTION 'TYPE_FICHIER_INVALIDE';
     END IF;
 
@@ -263,8 +263,8 @@ BEGIN
       v_file->>'kind',
       v_file->>'path',
       v_original_name,
-      v_actual_mime,
-      v_actual_size
+      v_storage_mime,
+      v_storage_size
     );
   END LOOP;
 

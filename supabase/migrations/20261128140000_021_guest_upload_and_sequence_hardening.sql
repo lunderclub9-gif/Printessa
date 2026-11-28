@@ -91,8 +91,8 @@ DECLARE
   v_public jsonb;
   v_estimate_price integer;
   v_accepted_at timestamptz;
-  v_actual_mime text;
-  v_actual_size bigint;
+  v_storage_mime text;
+  v_storage_size bigint;
   v_original_name text;
 BEGIN
   IF v_key IS NULL OR v_key !~ '^[A-Za-z0-9_-]{20,64}$' THEN

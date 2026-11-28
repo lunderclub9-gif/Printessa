@@ -162,7 +162,7 @@ Supabase applies migration files by their leading timestamp, not by the human-re
 sequence number in the filename. The numeric labels **015 and 016 are out of order** relative
 to their timestamps. In addition, migrations **014 and 016 share the exact same leading timestamp
 `20261122120000`**, which creates a duplicate migration version and blocks a normal CLI migration
-run. Keep all 20 historical files unchanged per the maintenance decision; do not apply this chain,
+run. Keep all 20 historical files unchanged per the maintenance decision. Six forward migrations (021–026) are draft-only and have not been applied. Do not apply this chain,
 rename, squash or mark versions as applied until the collision and live production history are
 reconciled on an isolated database.
 
@@ -188,6 +188,12 @@ reconciled on an isolated database.
 | 18 | `20261126150000_018_product_variant_images.sql` | Optional image per product variant |
 | 19 | `20261127143000_019_order_variant_option_snapshot.sql` | Snapshot selected variant options on order items |
 | 20 | `20261127160000_020_product_option_value_images.sql` | Optional image per option value |
+| 21 | `20261128140000_021_guest_upload_and_sequence_hardening.sql` | Guest upload limits and internal sequence access |
+| 22 | `20261128143000_022_private_product_models.sql` | Private 3D model storage and signed access |
+| 23 | `20261128150000_023_guest_order_and_tracking_rate_limits.sql` | Guest order and tracking attempt limits |
+| 24 | `20261128153000_024_order_stock_reservation_snapshot.sql` | Atomic stock reservation and cancellation snapshots |
+| 25 | `20261128160000_025_owner_rpc_grants_and_function_search_path.sql` | Owner RPC grants and SECURITY DEFINER search paths |
+| 26 | `20261128163000_026_protect_reserved_variant_stock.sql` | Protect inventory referenced by active orders |
 
 Do not treat these migrations as universally safe to re-run. Some statements are
 idempotent, but functions, triggers, data backfills and permission changes must be

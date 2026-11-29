@@ -137,8 +137,8 @@ export default function CustomRequestStatusPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-brand-red" />
+      <div role="status" aria-label="Chargement du suivi de demande" className="flex min-h-64 items-center justify-center py-24">
+        <Loader2 className="h-8 w-8 animate-spin text-brand-red" /><span className="sr-only">Chargement du suivi…</span>
       </div>
     )
   }
@@ -147,7 +147,7 @@ export default function CustomRequestStatusPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <h1 className="text-xl font-semibold text-offwhite">Demande introuvable</h1>
-        <p className="mt-2 text-sm text-charcoal-400">{error}</p>
+        <p role="alert" className="mt-2 text-sm text-charcoal-400">{error}</p>
         {token && (
           <button type="button" onClick={() => void load()} className="btn-secondary mt-6">
             Réessayer
@@ -202,13 +202,13 @@ export default function CustomRequestStatusPage() {
       </div>
 
       {message && (
-        <div className="mt-6 flex items-start gap-2 rounded-lg border border-green-600/30 bg-green-600/10 px-4 py-3 text-sm text-green-400">
+        <div role="status" aria-live="polite" className="mt-6 flex items-start gap-2 rounded-lg border border-green-600/30 bg-green-600/10 px-4 py-3 text-sm text-green-400">
           <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0" />
           <span>{message}</span>
         </div>
       )}
       {actionError && (
-        <div className="mt-6 flex items-start gap-2 rounded-lg border border-brand-red/30 bg-brand-red/10 px-4 py-3 text-sm text-brand-red-light">
+        <div role="alert" aria-live="assertive" className="mt-6 flex items-start gap-2 rounded-lg border border-brand-red/30 bg-brand-red/10 px-4 py-3 text-sm text-brand-red-light">
           <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
           <span>{actionError}</span>
         </div>

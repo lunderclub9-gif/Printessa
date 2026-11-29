@@ -216,6 +216,12 @@ The redesign is ready for production review only when all required phases are co
 
 ## 9. Change log
 
+### 2026-11-29 — latest accessibility validation
+- Desktop search disclosure now explicitly references its controlled search form via `aria-controls`.
+- Custom-request submission/upload/removal errors are announced as alerts; upload progress is polite live feedback and the form exposes its busy state.
+- Full GitHub Actions CI run `46237326665` passed on commit `464f0fd18499c5012295eb52a9f8cf1b81b5c983`: migration filename validation, dependency security gate, ESLint, TypeScript, unit tests and production build.
+
+
 ### 2026-11-29 — custom-request feedback announcements
 - Exposed the custom-request form's submit/upload busy state with `aria-busy`, announced upload progress politely, and made submission/upload/removal errors assertive alerts for assistive technology.
 - No upload validation, storage paths, request payloads, estimate RPCs or submission behavior changed.

@@ -166,14 +166,15 @@ export default function CustomRequestStatusPage() {
   )
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <p className="font-mono text-xs text-charcoal-400">{request.request_number}</p>
-      <h1 className="mt-1 text-2xl font-bold text-offwhite">{request.title}</h1>
+    <div className="custom-status-page mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <p className="catalog-eyebrow"><span /> SUIVI DE PROJET · ATELIER LUNDER</p>
+      <p className="custom-status-number font-mono text-xs text-charcoal-400">{request.request_number}</p>
+      <h1 className="custom-status-title mt-1 text-2xl font-bold text-offwhite">{request.title}</h1>
       <p className="mt-1 text-sm text-charcoal-300">
         Statut : {STATUS_LABELS[request.status] ?? request.status}
       </p>
 
-      <div className="admin-card mt-6 space-y-2 text-sm text-charcoal-300">
+      <div className="custom-status-summary admin-card mt-6 space-y-2 text-sm text-charcoal-300">
         <p>{request.description}</p>
         <p className="text-xs text-charcoal-400">
           Quantité {request.quantity}

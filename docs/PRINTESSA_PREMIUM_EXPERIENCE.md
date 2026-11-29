@@ -159,8 +159,8 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 ### Phase 2 — cinematic homepage
 - [~] Replaced the generic cube with an original layered 3D-printed vessel sculpture in SVG and retained the dual discovery/custom paths; complete homepage visual and mobile review remains.
 - [x] Keep the two primary customer journeys functional: explore the catalogue and request a custom creation.
-- [~] Refined manifesto spacing, principle cards, capability cards and studio statement on mobile and desktop; full content/media review remains.
-- [~] Refined homepage section rhythm, card hover/focus states and responsive spacing; existing reveal behavior is retained and reduced-motion safeguards remain.
+- [~] Refined manifesto spacing, principle cards, capability cards and studio statement on mobile and desktop; added a signature four-stage creation journey between capabilities and featured products. Full content/media review remains.
+- [~] Refined homepage section rhythm, card hover/focus states and responsive spacing; added the editorial "L’idée devient matière" process sequence with four responsive stages, custom timeline details and reduced-motion-safe hover behavior. Existing reveal behavior is retained.
 - [ ] Use real data/media only; preserve product loading, error and retry states.
 - [ ] Validate mobile hero layout and first-screen performance.
 
@@ -215,6 +215,12 @@ A phase is not complete just because the code was committed. Mark it `[x]` only 
 The redesign is ready for production review only when all required phases are complete, CI passes, the PR diff is reviewed, and a human can verify the deployment. Do not merge to `main` without explicit owner approval.
 
 ## 9. Change log
+
+### 2026-11-29 — signature creation journey
+- Added a four-stage editorial section to the homepage: Une idée → Une forme → Des couches → Du réel.
+- Designed a responsive process timeline with numbered steps, minimal iconography, a layered studio backdrop, typography and restrained hover feedback.
+- Reused existing Lucide icons and the existing ScrollReveal component; no dependency, route, Supabase query or business workflow changed.
+- Added a single-column mobile layout and disabled hover movement under `prefers-reduced-motion`.
 
 ### 2026-11-29 — product image lightbox accessibility
 - Added Escape-to-close, a single-action keyboard focus loop, focus transfer to the close control, focus restoration to the launch button and background scroll locking while the product image lightbox is open.

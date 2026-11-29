@@ -1,9 +1,17 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { loadEnv } from 'vite'
 
-const supabaseUrl = process.env.VITE_SUPABASE_URL?.replace(/\/$/, '')
-const anonKey = process.env.VITE_SUPABASE_ANON_KEY
-const configuredSiteUrl = process.env.VITE_SITE_URL?.trim()
+// Vite charge automatiquement les fichiers .env pendant `vite build`, mais ce
+// script Node indépendant ne les reçoit pas. Chargeons le même environnement
+// de production, puis laissons les variables injectées par Vercel (process.env)
+// prendre priorité sur les valeurs des fichiers locaux.
+const fileEnv = loadEnv('production', process.cwd(), '')
+const env = { ...fileEnv, ...process.env }
+
+const supabaseUrl = env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '')
+const anonKey = env.VITE_SUPABASE_ANON_KEY?.trim()
+const configuredSiteUrl = env.VITE_SITE_URL?.trim()
 const PAGE_SIZE = 1000
 
 if (!supabaseUrl || !anonKey) {

@@ -1924,3 +1924,28 @@
   .catalog-toolbar { align-items: flex-start; }
   .catalog-result-count { flex-direction: column; align-items: flex-end; gap: .15rem; }
 }
+
+
+/* Product-detail controls — clear selected, focus and touch states. */
+.product-media-switch button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #e7475a, #a91d2c) !important;
+  box-shadow: 0 7px 20px rgb(217 47 66 / .18), inset 0 1px rgb(255 255 255 / .16);
+}
+.product-info button:focus-visible,
+.product-media-switch button:focus-visible,
+.product-thumbnails button:focus-visible,
+.product-purchase a:focus-visible {
+  outline: 2px solid #ff8994;
+  outline-offset: 3px;
+}
+.product-info button[aria-pressed="true"] {
+  box-shadow: 0 0 0 1px rgb(255 137 148 / .24), 0 8px 22px rgb(217 47 66 / .1);
+}
+.product-thumbnails button[aria-pressed="true"] {
+  border-color: #e7475a;
+  box-shadow: 0 0 0 2px rgb(217 47 66 / .16);
+}
+@media (max-width: 680px) {
+  .product-media-switch { position: sticky; top: 4.5rem; z-index: 4; }
+  .product-media-switch button { min-height: 2.9rem; }
+}

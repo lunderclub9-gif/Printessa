@@ -193,7 +193,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 
 ### Phase 7 — quality, SEO and production readiness
 - [ ] Audit all customer-facing Printessa naming, metadata and social preview content.
-- [ ] Validate generated SEO output, canonical URLs, sitemap and structured data.
+- [~] Hardened generated SEO routes against malformed product/category slugs and excluded unsafe slugs from generated Product/Collection item lists; live output, canonical URLs, sitemap and structured data still require a configured deployment build and review.
 - [ ] Run tests, lint, typecheck and production build.
 - [ ] Review bundle size, image loading, layout shift and 3D loading.
 - [ ] Check keyboard-only navigation, reduced motion, contrast and responsive widths.
@@ -215,6 +215,11 @@ A phase is not complete just because the code was committed. Mark it `[x]` only 
 The redesign is ready for production review only when all required phases are complete, CI passes, the PR diff is reviewed, and a human can verify the deployment. Do not merge to `main` without explicit owner approval.
 
 ## 9. Change log
+
+### 2026-11-29 — SEO route-generation hardening
+- Audited the generated SEO page paths and found that database-provided product/category slugs were interpolated into filesystem output paths without rejecting path separators.
+- Added a safe single-segment slug guard before writing product/category HTML pages and excluded invalid product slugs from generated collection/listing structured data, preventing malformed records from creating unintended filesystem paths or broken `/undefined` item URLs.
+- No database records, route definitions, SEO settings or customer-facing runtime behavior were changed. Full CI validation is pending for this batch.
 
 ### 2026-11-29 — order and custom-request tracking feedback
 - Added accessible loading announcements and alert semantics to order confirmation and custom-request status pages.

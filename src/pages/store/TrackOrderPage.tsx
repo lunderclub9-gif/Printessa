@@ -56,7 +56,7 @@ export default function TrackOrderPage() {
 
   return (
     <div className="track-order-page mx-auto max-w-2xl px-4 py-10 sm:px-6">
-      <p className="catalog-eyebrow"><span /> APRÈS VOTRE COMMANDE · LUNDER STUDIO</p>
+      <p className="catalog-eyebrow"><span /> APRÈS VOTRE COMMANDE · PRINTESSA</p>
       <h1 className="track-order-title">Votre commande.<br /><span>En chemin.</span></h1>
       <p className="mt-2 text-sm text-charcoal-400">
         Saisissez votre numéro de commande et le téléphone utilisé lors de la commande.

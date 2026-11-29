@@ -24,6 +24,7 @@ export default function ProductDetailPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [activeImage, setActiveImage] = useState<string | null>(null)
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({})
   const [mediaMode, setMediaMode] = useState<'photos' | '3d'>('photos')
   const [modelSrc, setModelSrc] = useState<string | null>(null)
   const [modelLoading, setModelLoading] = useState(false)
@@ -50,6 +51,7 @@ export default function ProductDetailPage() {
       setLoadError(null)
       setProduct(null)
       setImages([])
+      setFailedImages({})
       setOptions([])
       setVariants([])
       setSelection({})
@@ -256,8 +258,9 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24">
+      <div role="status" aria-label="Chargement du produit" className="flex min-h-64 items-center justify-center py-24">
         <Loader2 className="h-8 w-8 animate-spin text-brand-red" />
+        <span className="sr-only">Chargement du produit…</span>
       </div>
     )
   }
@@ -351,13 +354,13 @@ export default function ProductDetailPage() {
                 {modelLoading ? <Loader2 className="h-8 w-8 animate-spin text-brand-red" /> : <p role="status" className="px-6 text-center text-sm text-charcoal-400">{modelLoadError ? 'Impossible de charger le modèle 3D. Réessayez plus tard.' : 'Le modèle 3D n’est pas disponible pour le moment.'}</p>}
               </div>
             )
-          ) : activeImage ? (
+          ) : activeImage && !failedImages[activeImage] ? (
             <div className="product-main-image group relative aspect-square overflow-hidden rounded-xl border border-charcoal-400/15 bg-charcoal-800">
-              <img src={activeImage} alt={product.name} className="h-full w-full object-contain" />
+              <img src={activeImage} alt={product.name} onError={() => setFailedImages((current) => ({ ...current, [activeImage]: true }))} className="h-full w-full object-contain" />
               {images.length > 1 && (
                 <>
-                  <button type="button" onClick={() => { const index = images.findIndex((img) => img.image_url === activeImage); setActiveImage(images[(index - 1 + images.length) % images.length].image_url) }} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-2 text-white" aria-label="Photo précédente"><ChevronLeft className="h-5 w-5" /></button>
-                  <button type="button" onClick={() => { const index = images.findIndex((img) => img.image_url === activeImage); setActiveImage(images[(index + 1) % images.length].image_url) }} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-2 text-white" aria-label="Photo suivante"><ChevronRight className="h-5 w-5" /></button>
+                  <button type="button" onClick={() => { const index = images.findIndex((img) => img.image_url === activeImage); const currentIndex = index < 0 ? 0 : index; setActiveImage(images[(currentIndex - 1 + images.length) % images.length].image_url) }} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-2 text-white" aria-label="Photo précédente"><ChevronLeft className="h-5 w-5" /></button>
+                  <button type="button" onClick={() => { const index = images.findIndex((img) => img.image_url === activeImage); const currentIndex = index < 0 ? 0 : index; setActiveImage(images[(currentIndex + 1) % images.length].image_url) }} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-2 text-white" aria-label="Photo suivante"><ChevronRight className="h-5 w-5" /></button>
                 </>
               )}
               <button ref={fullscreenTriggerRef} type="button" onClick={() => setImageFullscreen(true)} className="absolute bottom-3 right-3 rounded-lg bg-black/65 p-2 text-white" aria-label="Agrandir la photo"><Maximize2 className="h-4 w-4" /></button>
@@ -371,8 +374,9 @@ export default function ProductDetailPage() {
               </div>
             )
           ) : (
-            <div className="flex aspect-square items-center justify-center rounded-xl border border-charcoal-400/15 bg-charcoal-800">
+            <div className="flex aspect-square flex-col items-center justify-center gap-3 rounded-xl border border-charcoal-400/15 bg-charcoal-800">
               <Package className="h-12 w-12 text-charcoal-600" />
+              <p className="text-xs text-charcoal-400">Aperçu photo indisponible</p>
             </div>
           )}
 
@@ -380,7 +384,7 @@ export default function ProductDetailPage() {
             <div className="product-thumbnails grid grid-cols-4 gap-2 sm:grid-cols-5">
               {images.map((img) => (
                 <button key={img.id} type="button" onClick={() => setActiveImage(img.image_url)} aria-label={`Afficher ${img.alt_text || 'la photo'}`} aria-pressed={activeImage === img.image_url} className={`aspect-square overflow-hidden rounded-lg border-2 transition-colors ${activeImage === img.image_url ? 'border-brand-red' : 'border-transparent hover:border-charcoal-400'}`}>
-                  <img src={img.image_url} alt={img.alt_text ?? product.name} loading="lazy" className="h-full w-full object-cover" />
+                  {failedImages[img.image_url] ? <Package className="h-7 w-7 text-charcoal-500" aria-hidden="true" /> : <img src={img.image_url} alt={img.alt_text ?? product.name} loading="lazy" onError={() => setFailedImages((current) => ({ ...current, [img.image_url]: true }))} className="h-full w-full object-cover" />}
                 </button>
               ))}
             </div>
@@ -429,7 +433,7 @@ export default function ProductDetailPage() {
                 <h3 className="mb-2 text-sm font-semibold text-offwhite">
                   {optionIndex + 1}. {option.name}
                 </h3>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2" role="group" aria-label={`Choisir ${option.name}`}>
                   {availableValues.map((value) => (
                     <button
                       key={value.id}
@@ -442,7 +446,7 @@ export default function ProductDetailPage() {
                           : 'border-charcoal-400/20 text-charcoal-300 hover:border-charcoal-300'
                       }`}
                     >
-                      {value.image_url && <img src={value.image_url} alt="" className="mb-1 h-10 w-10 rounded-md object-cover" />}
+                      {value.image_url && <img src={value.image_url} alt="" onError={(event) => { event.currentTarget.hidden = true }} className="mb-1 h-10 w-10 rounded-md object-cover" />}
                       {value.value}
                     </button>
                   ))}
@@ -461,6 +465,7 @@ export default function ProductDetailPage() {
                 {product.available_colors.map((color) => (
                   <button type="button"
                     key={color}
+                    aria-pressed={selectedColor === color}
                     onClick={() => setSelectedColor(color)}
                     className={`rounded-lg border px-4 py-2 text-sm font-medium transition-all ${
                       selectedColor === color

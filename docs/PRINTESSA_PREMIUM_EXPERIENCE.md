@@ -159,8 +159,8 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 ### Phase 2 — cinematic homepage
 - [~] Replaced the generic cube with an original layered 3D-printed vessel sculpture in SVG and retained the dual discovery/custom paths; complete homepage visual and mobile review remains.
 - [x] Keep the two primary customer journeys functional: explore the catalogue and request a custom creation.
-- [ ] Upgrade manifesto, principles, capability panels and collection presentation.
-- [ ] Add refined section rhythm, reveal behavior and visual transitions.
+- [~] Refined manifesto spacing, principle cards, capability cards and studio statement on mobile and desktop; full content/media review remains.
+- [~] Refined homepage section rhythm, card hover/focus states and responsive spacing; existing reveal behavior is retained and reduced-motion safeguards remain.
 - [ ] Use real data/media only; preserve product loading, error and retry states.
 - [ ] Validate mobile hero layout and first-screen performance.
 
@@ -233,6 +233,11 @@ The redesign is ready for production review only when all required phases are co
 
 ### 2026-11-29 — repository handoff documentation
 - Updated the README's stale storefront-branding audit note to reflect the first Printessa identity pass while retaining historical migration identifiers and the important warning about the separate LUNDER production database.
+
+### 2026-11-29 — homepage editorial refinement
+- Refined the manifesto and principles section spacing, capability-card framing, studio statement and closing strip.
+- Added keyboard-visible focus states to homepage discovery links and primary actions.
+- Improved mobile section stacking and spacing without changing homepage queries, links or reveal behavior.
 
 ### 2026-11-29 — latest Vercel deployment recheck
 - Vercel again reported a failed preview deployment on the footer / checkout UI batch, and its status exposed a new deployment ID. The connected Vercel API returned 404 for that deployment as well. Project scope and logs remain inaccessible; no settings or environment variables were altered.

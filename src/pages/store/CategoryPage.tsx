@@ -62,7 +62,7 @@ export default function CategoryPage() {
     })
   }, [category])
 
-  if (loading) return <div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /></div>
+  if (loading) return <div role="status" aria-label="Chargement de la catégorie" className="flex min-h-64 items-center justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-brand-red" /><span className="sr-only">Chargement de la catégorie…</span></div>
   if (loadError) return <div className="mx-auto max-w-7xl px-4 py-24 text-center"><p role="alert" className="mb-4 text-sm text-brand-red-light">{loadError}</p><button type="button" onClick={() => setReloadKey((value) => value + 1)} className="btn-primary">Réessayer</button></div>
   if (!category) return <div className="mx-auto max-w-7xl px-4 py-24 text-center"><Package className="mx-auto mb-4 h-12 w-12 text-charcoal-500" /><h1 className="text-xl font-semibold text-offwhite">Catégorie introuvable</h1><Link to="/boutique/produits" className="btn-primary mt-6"><ArrowLeft className="h-4 w-4" />Retour à la boutique</Link></div>
 

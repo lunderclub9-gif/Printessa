@@ -488,13 +488,13 @@ export default function CustomRequestPage() {
         </div>
       )}
       {error && (
-        <div className="mt-4 flex items-start gap-2 rounded-lg border border-brand-red/30 bg-brand-red/10 px-4 py-3 text-sm text-brand-red-light">
+        <div role="alert" className="mt-4 flex items-start gap-2 rounded-lg border border-brand-red/30 bg-brand-red/10 px-4 py-3 text-sm text-brand-red-light">
           <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="custom-request-form mt-6 space-y-6">
+      <form onSubmit={handleSubmit} aria-busy={submitting || uploading} className="custom-request-form mt-6 space-y-6">
         <div className="custom-request-panel admin-card">
           <h2 className="mb-4 text-lg font-semibold text-offwhite">Votre projet</h2>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -750,7 +750,7 @@ export default function CustomRequestPage() {
           </div>
 
           {uploading && (
-            <p className="mt-3 flex items-center gap-2 text-xs text-charcoal-300">
+            <p role="status" aria-live="polite" className="mt-3 flex items-center gap-2 text-xs text-charcoal-300">
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Téléversement en cours…
             </p>
           )}

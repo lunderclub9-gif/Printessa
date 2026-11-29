@@ -2659,3 +2659,15 @@
   .category-heading::after { top: -3rem; right: -13rem; }
   .category-empty { min-height: 21rem; padding: 1.4rem; }
 }
+
+
+@keyframes studio-object-float {
+  0%, 100% { transform: perspective(700px) rotateY(-18deg) rotateZ(-7deg) translateY(0); }
+  50% { transform: perspective(700px) rotateY(-13deg) rotateZ(-4deg) translateY(-9px); }
+}
+.studio-about-hero__object {
+  animation: studio-object-float 8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-about-hero__object { animation: none !important; }
+}

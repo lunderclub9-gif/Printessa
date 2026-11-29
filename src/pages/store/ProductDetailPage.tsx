@@ -151,10 +151,10 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     if (!product) return
-    const description = product.seo_description?.trim() || product.description?.trim() || `${product.name} — disponible chez LUNDER'S 3D STUDIO en Algérie.`
+    const description = product.seo_description?.trim() || product.description?.trim() || `${product.name} — disponible chez PRINTESSA en Algérie.`
     const image = images.find((item) => item.is_primary)?.image_url ?? images[0]?.image_url ?? undefined
     setPageSeo({
-      title: product.seo_title?.trim() || `${product.name} | LUNDER'S 3D STUDIO`,
+      title: product.seo_title?.trim() || `${product.name} | PRINTESSA`,
       description,
       keywords: product.seo_keywords ?? [],
       canonicalUrl: `${window.location.origin}/boutique/produits/${encodeURIComponent(product.slug)}`,
@@ -367,7 +367,7 @@ export default function ProductDetailPage() {
 
         <section className="product-detail-info product-info space-y-6">
           <div className="product-info-heading">
-            <p className="catalog-eyebrow"><span /> PIÈCE DU STUDIO · LUNDER 3D</p>
+            <p className="catalog-eyebrow"><span /> PIÈCE DU STUDIO · PRINTESSA · 3D</p>
             {product.category && (
               <span className="text-xs font-medium tracking-wide text-brand-red uppercase">
                 {product.category.name}

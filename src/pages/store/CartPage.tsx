@@ -1,15 +1,17 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react'
+import { ArrowLeft, Minus, Package, Plus, ShoppingCart, Trash2 } from 'lucide-react'
 import { useCart } from '@/lib/cart'
 import { formatDzd } from '@/lib/format'
 import { MAX_ORDER_LINES } from '@/lib/cart-storage'
 
 export default function CartPage() {
   const { items, subtotal, setQuantity, remove } = useCart()
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({})
 
   return (
     <div className="cart-page mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-      <header className="cart-heading"><p className="catalog-eyebrow"><span /> VOTRE SÉLECTION · PRINTESSA</p><h1>Votre panier<span>.</span></h1><p>Les pièces que vous avez choisies, réunies au même endroit.</p><div className="cart-heading__count">{items.length.toString().padStart(2, "0")} ARTICLE{items.length > 1 ? "S" : ""}</div></header>
+      <header className="cart-heading"><p className="catalog-eyebrow"><span /> VOTRE SÉLECTION · PRINTESSA</p><h1>Votre panier<span>.</span></h1><p>Les pièces que vous avez choisies, réunies au même endroit.</p><div className="cart-heading__count" aria-live="polite">{items.length.toString().padStart(2, "0")} ARTICLE{items.length > 1 ? "S" : ""}</div></header>
 
       {items.length === 0 ? (
         <div className="cart-empty card py-16 text-center">
@@ -32,14 +34,19 @@ export default function CartPage() {
             {items.map((line) => (
               <div key={line.key} className="cart-line card flex gap-4 p-4">
                 <div className="cart-line__image h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-charcoal-800">
-                  {line.imageUrl ? (
+                  {line.imageUrl && !failedImages[line.key] ? (
                     <img
                       src={line.imageUrl}
                       alt={line.name}
                       loading="lazy"
+                      onError={() => setFailedImages((current) => ({ ...current, [line.key]: true }))}
                       className="h-full w-full object-cover"
                     />
-                  ) : null}
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center" aria-label="Image du produit indisponible">
+                      <Package className="h-7 w-7 text-charcoal-500" aria-hidden="true" />
+                    </div>
+                  )}
                 </div>
 
                 <div className="min-w-0 flex-1">

@@ -146,14 +146,14 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [x] Audit existing cinematic branch; it is divergent, so no direct merge/port was made.
 - [x] Record baseline build, lint, typecheck and test results (GitHub Actions CI passed on the first implementation batch; rerun after the latest hero SVG commit).
 - [~] Map core storefront routes/components and existing visual system; detailed page-by-page audit continues.
-- [~] Replaced confirmed visible storefront brand references in core pages and generated SEO; full repository-wide reference audit remains.
+- [~] Replaced confirmed visible storefront brand references across all `src/pages/store` pages, shared layout, product card, HTML metadata and generated SEO defaults. Historical migration identifiers and LUNDER production-security documentation remain intentionally untouched.
 
 ### Phase 1 — identity and global design system
 - [~] Added a focused Printessa premium token layer and global storefront polish; full token consolidation remains.
 - [ ] Consolidate repeated storefront styles where safe; avoid a risky full CSS rewrite.
 - [~] Applied initial header, brand mark and footer polish; interaction and responsive review remains.
 - [~] Rebranded known customer-facing storefront labels, metadata and SEO defaults; final scan and runtime verification remain.
-- [ ] Verify dynamic branding settings are still respected.
+- [x] Verify the current storefront's public contact/social settings remain untouched; no dynamic brand-name setting existed in the inspected layout.
 - [ ] Check contrast, keyboard focus, reduced motion and small screens.
 
 ### Phase 2 — cinematic homepage
@@ -215,6 +215,9 @@ A phase is not complete just because the code was committed. Mark it `[x]` only 
 The redesign is ready for production review only when all required phases are complete, CI passes, the PR diff is reviewed, and a human can verify the deployment. Do not merge to `main` without explicit owner approval.
 
 ## 9. Change log
+
+### 2026-11-29 — repository handoff documentation
+- Updated the README's stale storefront-branding audit note to reflect the first Printessa identity pass while retaining historical migration identifiers and the important warning about the separate LUNDER production database.
 
 ### 2026-11-29 — navigation accessibility pass
 - Added explicit `aria-expanded` and `aria-controls` relationships for the mobile menu and desktop search disclosure.

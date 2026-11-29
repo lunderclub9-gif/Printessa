@@ -63,9 +63,27 @@ export default function InfoPage() {
 
   return (
     <div className="store-info-page mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <p className="catalog-eyebrow"><span /> PRINTESSA · À PROPOS</p>
-      <h1 className="store-info-title">Le studio<span>.</span></h1>
-      <p className="store-info-lead">Toutes les informations utiles pour créer et commander en toute confiance.</p>
+      <header className="studio-about-hero">
+        <div className="studio-about-hero__copy">
+          <p className="catalog-eyebrow"><span /> PRINTESSA · À PROPOS</p>
+          <h1 className="store-info-title">Les idées<br /><em>prennent forme.</em></h1>
+          <p className="store-info-lead">Un espace dédié aux objets imaginés, dessinés et fabriqués en impression 3D. Du premier échange à la pièce finale, chaque projet commence par votre idée.</p>
+          <a href="#studio-contact" className="btn-primary mt-6 inline-flex">Parlons de votre projet</a>
+        </div>
+        <div className="studio-about-hero__art" aria-hidden="true">
+          <span className="studio-about-hero__orbit studio-about-hero__orbit--one" />
+          <span className="studio-about-hero__orbit studio-about-hero__orbit--two" />
+          <span className="studio-about-hero__object"><span /></span>
+          <span className="studio-about-hero__serial">P / STUDIO<br />3D OBJECTS</span>
+        </div>
+      </header>
+
+      <section className="studio-about-values" aria-label="L’approche Printessa">
+        <article><span>01 / INTENTION</span><h2>Votre idée,<br />notre point de départ.</h2><p>Un objet existant ou une création sur mesure : nous commençons par comprendre ce que vous imaginez.</p></article>
+        <article><span>02 / CONCEPTION</span><h2>La forme<br />prend sa place.</h2><p>Dimensions, matière, couleur et finitions donnent une direction concrète à chaque projet.</p></article>
+        <article><span>03 / FABRICATION</span><h2>Du numérique<br />à la matière.</h2><p>L’impression 3D transforme progressivement le modèle en un objet que vous pouvez découvrir et utiliser.</p></article>
+      </section>
+      <div className="studio-about-divider"><span>DESIGN</span><i>✳</i><span>PRINT</span><i>✳</i><span>CREATE</span></div>
 
       {error && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-red/30 bg-brand-red/10 px-4 py-3 text-sm text-brand-red-light">
@@ -77,7 +95,7 @@ export default function InfoPage() {
       )}
       {loading && <p role="status" className="mt-4 text-sm text-charcoal-400">Chargement des informations…</p>}
 
-      <section className="store-info-contact admin-card mt-6 space-y-2 text-sm text-charcoal-300">
+      <section id="studio-contact" className="store-info-contact admin-card mt-6 space-y-2 text-sm text-charcoal-300">
         <h2 className="mb-2 text-lg font-semibold text-offwhite">Nous contacter</h2>
         {settings.phone ? (
           <p className="flex items-center gap-2">

@@ -234,6 +234,13 @@ The redesign is ready for production review only when all required phases are co
 ### 2026-11-29 — repository handoff documentation
 - Updated the README's stale storefront-branding audit note to reflect the first Printessa identity pass while retaining historical migration identifiers and the important warning about the separate LUNDER production database.
 
+### 2026-11-29 — checkout, custom creation and footer experience
+- Added an editorial footer feature panel with the Printessa studio message and working links to the catalogue and custom creation route; existing dynamic contact and social destinations remain unchanged.
+- Refined checkout panels, inputs, delivery-method selection, focus feedback and desktop order-summary stickiness; the order total and server quote logic were not touched.
+- Refined cart line presentation and mobile layout, keeping quantity/removal/checkout behavior intact.
+- Improved order tracking and confirmation surfaces while preserving the printable white order ticket.
+- Added a more deliberate visual treatment to the custom creation form and its fields, file actions and mobile spacing; estimate, uploads and request submission logic remain untouched.
+
 ### 2026-11-29 — navigation accessibility pass
 - Added explicit `aria-expanded` and `aria-controls` relationships for the mobile menu and desktop search disclosure.
 - Gave the mobile menu button state-aware French accessible labels and stable IDs to the controlled navigation/search regions. The mobile navigation remains mounted while closed (using the native hidden state), so its `aria-controls` target is always present.

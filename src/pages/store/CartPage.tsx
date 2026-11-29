@@ -43,7 +43,7 @@ export default function CartPage() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center" aria-label="Image du produit indisponible">
+                    <div className="flex h-full w-full items-center justify-center" role="img" aria-label="Image du produit indisponible">
                       <Package className="h-7 w-7 text-charcoal-500" aria-hidden="true" />
                     </div>
                   )}

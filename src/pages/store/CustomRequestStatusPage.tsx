@@ -287,20 +287,21 @@ export default function CustomRequestStatusPage() {
                     type="button"
                     onClick={() => decide(quote, 'accept')}
                     disabled={busyToken !== null}
+                    aria-busy={busyToken === quote.public_token}
                     className="btn-primary"
                   >
                     {busyToken === quote.public_token ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : null}
-                    J’accepte cette estimation
+                      <><Loader2 className="h-4 w-4 animate-spin" /> Enregistrement…</>
+                    ) : 'J’accepte cette estimation'}
                   </button>
                   <button
                     type="button"
                     onClick={() => decide(quote, 'cancel')}
                     disabled={busyToken !== null}
+                    aria-busy={busyToken === quote.public_token}
                     className="text-xs text-charcoal-400 underline-offset-4 hover:underline"
                   >
-                    Refuser ce devis
+                    {busyToken === quote.public_token ? 'Traitement…' : 'Refuser ce devis'}
                   </button>
                 </div>
               )}

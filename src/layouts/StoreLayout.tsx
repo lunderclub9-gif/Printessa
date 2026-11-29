@@ -106,8 +106,8 @@ export default function StoreLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-charcoal-900 text-offwhite">
-      <header className="sticky top-0 z-50 border-b border-charcoal-400/10 bg-charcoal-900/90 backdrop-blur-lg">
+    <div className="storefront min-h-screen bg-charcoal-900 text-offwhite">
+      <header className="store-header sticky top-0 z-50 border-b border-charcoal-400/10 bg-charcoal-900/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/boutique" className="flex items-center gap-2.5" onClick={() => setMobileOpen(false)}>
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-red">

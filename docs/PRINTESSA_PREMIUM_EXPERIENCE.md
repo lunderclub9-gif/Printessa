@@ -171,7 +171,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [ ] Test empty, loading, error and narrow-screen layouts.
 
 ### Phase 4 — product detail and 3D interaction
-- [~] Added clearer selected and keyboard-focus states for gallery thumbnails, option buttons and photo / 3D mode; the media switch stays reachable while scrolling on mobile. Full 3D viewer and variant regression review remains.
+- [~] Added clearer selected and keyboard-focus states for gallery thumbnails, option buttons and photo / 3D mode; the media switch stays reachable while scrolling on mobile. The image lightbox now locks background scrolling, supports Escape, traps Tab on its close action and restores focus to its trigger. Full 3D viewer and variant regression review remains.
 - [ ] Improve 3D viewer loading, failure and fallback behavior.
 - [ ] Refine option / variant selection, availability and price display.
 - [ ] Improve purchase panel and specifications.
@@ -215,6 +215,11 @@ A phase is not complete just because the code was committed. Mark it `[x]` only 
 The redesign is ready for production review only when all required phases are complete, CI passes, the PR diff is reviewed, and a human can verify the deployment. Do not merge to `main` without explicit owner approval.
 
 ## 9. Change log
+
+### 2026-11-29 — product image lightbox accessibility
+- Added Escape-to-close, a single-action keyboard focus loop, focus transfer to the close control, focus restoration to the launch button and background scroll locking while the product image lightbox is open.
+- Kept the existing click-outside-to-close behavior and image rendering unchanged.
+- No product data, image URLs, cart logic or 3D viewer behavior changed.
 
 ### 2026-11-29 — catalog search performance pass
 - Debounced catalogue search requests by 280 ms so typing a phrase no longer triggers a Supabase query for every keystroke.

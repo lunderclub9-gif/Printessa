@@ -54,8 +54,8 @@ export default function CategoryPage() {
   useEffect(() => {
     if (!category) return
     setPageSeo({
-      title: category.seo_title?.trim() || `${category.name} | LUNDER'S 3D STUDIO`,
-      description: category.seo_description?.trim() || category.description || `Découvrez les produits de la catégorie ${category.name} chez LUNDER'S 3D STUDIO.`,
+      title: category.seo_title?.trim() || `${category.name} | PRINTESSA · STUDIO 3D`,
+      description: category.seo_description?.trim() || category.description || `Découvrez les produits de la catégorie ${category.name} chez PRINTESSA · STUDIO 3D.`,
       keywords: category.seo_keywords ?? [],
       canonicalUrl: `${window.location.origin}/boutique/categories/${encodeURIComponent(category.slug)}`,
       type: 'website',
@@ -69,7 +69,7 @@ export default function CategoryPage() {
   return (
     <div className="category-page mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Link to="/boutique/produits" className="btn-ghost mb-6"><ArrowLeft className="h-4 w-4" />Toutes les catégories</Link>
-      <header className="category-heading"><p className="catalog-eyebrow"><span /> COLLECTION LUNDER · CATÉGORIE</p><h1>{category.name}<span>.</span></h1>{category.description && <p>{category.description}</p>}<div className="category-heading__meta"><span>{products.length.toString().padStart(2, "0")} CRÉATION{products.length > 1 ? "S" : ""}</span><span>DESIGN · PRINT · CREATE</span></div></header>
+      <header className="category-heading"><p className="catalog-eyebrow"><span /> COLLECTION PRINTESSA · CATÉGORIE</p><h1>{category.name}<span>.</span></h1>{category.description && <p>{category.description}</p>}<div className="category-heading__meta"><span>{products.length.toString().padStart(2, "0")} CRÉATION{products.length > 1 ? "S" : ""}</span><span>DESIGN · PRINT · CREATE</span></div></header>
       {products.length === 0 ? <div className="card py-16 text-center"><Package className="mx-auto mb-4 h-12 w-12 text-charcoal-500" /><p className="text-charcoal-400">Aucun produit publié dans cette catégorie.</p></div> : <div className="catalog-grid">{products.map((product) => { const image = product.product_images?.find((item) => item.is_primary)?.image_url ?? product.product_images?.[0]?.image_url; return <ProductCard key={product.id} product={product} imageUrl={image} /> })}</div>}
     </div>
   )

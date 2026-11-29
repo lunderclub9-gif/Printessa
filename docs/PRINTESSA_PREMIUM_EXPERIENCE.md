@@ -216,6 +216,11 @@ The redesign is ready for production review only when all required phases are co
 
 ## 9. Change log
 
+### 2026-11-29 — custom-request feedback announcements
+- Exposed the custom-request form's submit/upload busy state with `aria-busy`, announced upload progress politely, and made submission/upload/removal errors assertive alerts for assistive technology.
+- No upload validation, storage paths, request payloads, estimate RPCs or submission behavior changed.
+
+
 ### 2026-11-29 — desktop search disclosure semantics
 - Connected the desktop search toggle to its conditional search form with `aria-controls`, complementing its existing expanded/collapsed state so assistive technology can identify the controlled region.
 - Kept the search form, navigation behavior and query handling unchanged.

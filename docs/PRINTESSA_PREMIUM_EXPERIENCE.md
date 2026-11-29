@@ -216,6 +216,12 @@ The redesign is ready for production review only when all required phases are co
 
 ## 9. Change log
 
+### 2026-11-29 — desktop search disclosure semantics
+- Connected the desktop search toggle to its conditional search form with `aria-controls`, complementing its existing expanded/collapsed state so assistive technology can identify the controlled region.
+- Kept the search form, navigation behavior and query handling unchanged.
+- Full CI passed on the current application/documentation head before this follow-up; the follow-up commit will receive its own CI run.
+
+
 ### 2026-11-29 — SEO route-generation hardening
 - Audited the generated SEO page paths and found that database-provided product/category slugs were interpolated into filesystem output paths without rejecting path separators.
 - Added a safe single-segment slug guard before writing product/category HTML pages and excluded invalid product slugs from generated collection/listing structured data, preventing malformed records from creating unintended filesystem paths or broken `/undefined` item URLs.

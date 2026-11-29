@@ -166,7 +166,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 
 ### Phase 3 — catalog and category experience
 - [~] Refined product-card hierarchy, surfaces, hover feedback and responsive catalog filter/search interactions; actual catalog media and content review remains.
-- [~] Added a compact touch-first horizontal category-filter rail on small screens, improved focus feedback and refined the catalog search surface; broader catalog review remains.
+- [~] Added a compact touch-first horizontal category-filter rail on small screens, improved focus feedback and refined the catalog search surface; search requests are now debounced by 280 ms while URL synchronization remains immediate. Broader catalog review remains.
 - [ ] Confirm stock, variants, made-to-order and prices remain accurate.
 - [ ] Test empty, loading, error and narrow-screen layouts.
 
@@ -215,6 +215,12 @@ A phase is not complete just because the code was committed. Mark it `[x]` only 
 The redesign is ready for production review only when all required phases are complete, CI passes, the PR diff is reviewed, and a human can verify the deployment. Do not merge to `main` without explicit owner approval.
 
 ## 9. Change log
+
+### 2026-11-29 — catalog search performance pass
+- Debounced catalogue search requests by 280 ms so typing a phrase no longer triggers a Supabase query for every keystroke.
+- Kept the search input and shareable `?q=` URL synchronized immediately; only the remote query waits for the short pause in typing.
+- Preserved category filters, sanitized PostgREST search terms, stale-request protection, loading/error states and the existing result rendering.
+- No database, product availability, pricing or cart behavior changed.
 
 ### 2026-11-29 — product-detail interaction pass
 - Improved visual selection and keyboard focus states for product options, photo / 3D mode and gallery thumbnails.

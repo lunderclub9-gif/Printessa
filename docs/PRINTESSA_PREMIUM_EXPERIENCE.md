@@ -171,7 +171,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [ ] Test empty, loading, error and narrow-screen layouts.
 
 ### Phase 4 — product detail and 3D interaction
-- [ ] Refine gallery, thumbnails and photo / 3D mode selector.
+- [~] Added clearer selected and keyboard-focus states for gallery thumbnails, option buttons and photo / 3D mode; the media switch stays reachable while scrolling on mobile. Full 3D viewer and variant regression review remains.
 - [ ] Improve 3D viewer loading, failure and fallback behavior.
 - [ ] Refine option / variant selection, availability and price display.
 - [ ] Improve purchase panel and specifications.
@@ -215,6 +215,11 @@ A phase is not complete just because the code was committed. Mark it `[x]` only 
 The redesign is ready for production review only when all required phases are complete, CI passes, the PR diff is reviewed, and a human can verify the deployment. Do not merge to `main` without explicit owner approval.
 
 ## 9. Change log
+
+### 2026-11-29 — product-detail interaction pass
+- Improved visual selection and keyboard focus states for product options, photo / 3D mode and gallery thumbnails.
+- Kept the photo / 3D switch sticky beneath the mobile header while the customer scrolls through product details.
+- No product data, option matching, stock logic, viewer loading or cart snapshot behavior changed.
 
 ### 2026-11-29 — catalog mobile interaction pass
 - Made category filters a horizontally scrollable, snap-aligned rail on small screens so large category sets do not create a tall stack of chips.

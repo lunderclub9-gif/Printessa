@@ -220,7 +220,7 @@ The redesign is ready for production review only when all required phases are co
 - Added accessible loading announcements and alert semantics to order confirmation and custom-request status pages.
 - Order tracking now announces lookup errors and communicates its active search state on the submit control; its example placeholder no longer suggests a legacy order-number prefix.
 - Custom-request status now announces decision success/errors without changing quote decisions, request workflow or tracking RPCs.
-- Full GitHub Actions run `46212163170` passed the order/tracking accessibility and copy changes. A follow-up gallery-navigation edge-case correction is in CI run `46212210492`.
+- Full GitHub Actions run `46212163170` passed the order/tracking accessibility and copy changes. A follow-up gallery-navigation edge-case correction passed CI run `46212210492`.
 - Removed a legacy-looking order-number example from the tracking form; customers are prompted to enter the number printed on their own ticket.
 
 ### 2026-11-29 — catalog zero-result path

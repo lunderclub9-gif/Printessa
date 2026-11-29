@@ -144,7 +144,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [x] Create isolated working branch from current main.
 - [x] Review existing product-improvement roadmap and identify protected behavior.
 - [x] Audit existing cinematic branch; it is divergent, so no direct merge/port was made.
-- [x] Record baseline build, lint, typecheck and test results (GitHub Actions passed on the latest application-code head `af7fc1e08bf6d0dd696adf62d59b52e6e233a397`).
+- [x] Record baseline build, lint, typecheck and test results (GitHub Actions passed on the latest application-code head `eb90d0156a023e28461bc92200d22e774a57a59e`).
 - [~] Map core storefront routes/components and existing visual system; customer-facing pages and shared layout have been reviewed, with full admin regression still pending.
 - [~] Replaced confirmed visible storefront brand references across all `src/pages/store` pages, shared layout, product card, HTML metadata and generated SEO defaults. Historical migration identifiers and LUNDER production-security documentation remain intentionally untouched.
 
@@ -279,7 +279,7 @@ The redesign is ready for production review only when all required phases are co
 
 - Draft PR: [#8 — Printessa premium cinematic storefront experience](https://github.com/lunderclub9-gif/Printessa/pull/8).
 - The first PR commit passed GitHub Actions: migration filename validation, npm audit security gate, ESLint, TypeScript typecheck, unit tests and production build.
-- GitHub Actions passed on multiple recent application-code heads, including the checkout/footer batch `fceb32a83f197324eb80a7eb52e6d251e04591f3`. The custom-request styling head `af7fc1e08bf6d0dd696adf62d59b52e6e233a397` passed the full validation workflow. Homepage editorial refinement is the current code head `eb90d0156a023e28461bc92200d22e774a57a59e` and its validation is running; subsequent commits only update this living documentation.
+- GitHub Actions passed on multiple recent application-code heads, including the checkout/footer batch `fceb32a83f197324eb80a7eb52e6d251e04591f3`. The custom-request styling head `af7fc1e08bf6d0dd696adf62d59b52e6e233a397` and the homepage editorial refinement head `eb90d0156a023e28461bc92200d22e774a57a59e` both passed the full validation workflow. Later commits only update this living documentation.
 - Vercel reports a failed preview on the latest application-code batch. Its status provides `npx vercel inspect dpl_6sFf9ubo9vvcR8dMe1xfvuLMT8m1 --logs`, but the connected Vercel integration returns `not_found` for that deployment and lists no Printessa project in its visible team scope. Build logs and settings remain inaccessible; no settings or environment variables were changed.
 - Production `main` remains unchanged.
 

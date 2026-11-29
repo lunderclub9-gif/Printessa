@@ -237,6 +237,17 @@ export default function StoreLayout() {
 
       <footer className="store-footer border-t border-charcoal-400/10 bg-charcoal-950 py-8">
         <div className="store-footer__inner mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="store-footer__feature">
+            <div className="store-footer__feature-copy">
+              <p className="catalog-eyebrow"><span /> L'ATELIER PRINTESSA</p>
+              <h2>Les idées prennent <span>forme.</span></h2>
+              <p>Un objet imaginé pour vous. Une pièce façonnée couche après couche. Une création qui n'appartient qu'à vous.</p>
+            </div>
+            <div className="store-footer__feature-actions">
+              <Link to="/boutique/produits" className="btn-primary">Explorer les créations</Link>
+              <Link to="/boutique/sur-mesure" className="btn-ghost">Imaginer une pièce <span aria-hidden="true">↗</span></Link>
+            </div>
+          </div>
           <div className="store-footer__content flex flex-col items-center gap-4 text-center">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-red">

@@ -5,7 +5,7 @@
 **Repository:** `lunderclub9-gif/Printessa`  
 **Baseline:** `main` at `1116dad88204258bbcdb50eebaadd28e34a9e93b`  
 **Working branch:** `feat/printessa-premium-cinematic-v3`  
-**Status:** In progress — planning baseline recorded; implementation and validation pending  
+**Status:** In progress — first premium storefront batches implemented; current UI validation and Vercel preview diagnosis remain open  
 **Last updated:** 2026-11-29
 
 ---
@@ -144,28 +144,28 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [x] Create isolated working branch from current main.
 - [x] Review existing product-improvement roadmap and identify protected behavior.
 - [x] Audit existing cinematic branch; it is divergent, so no direct merge/port was made.
-- [x] Record baseline build, lint, typecheck and test results (GitHub Actions CI passed on the first implementation batch; rerun after the latest hero SVG commit).
-- [~] Map core storefront routes/components and existing visual system; detailed page-by-page audit continues.
+- [x] Record baseline build, lint, typecheck and test results (GitHub Actions passed on several implementation heads; latest styling batch is being validated).
+- [~] Map core storefront routes/components and existing visual system; customer-facing pages and shared layout have been reviewed, with full admin regression still pending.
 - [~] Replaced confirmed visible storefront brand references across all `src/pages/store` pages, shared layout, product card, HTML metadata and generated SEO defaults. Historical migration identifiers and LUNDER production-security documentation remain intentionally untouched.
 
 ### Phase 1 — identity and global design system
-- [~] Added a focused Printessa premium token layer and global storefront polish; full token consolidation remains.
+- [~] Added the Printessa premium token layer and global storefront polish, plus checkout, cart, order journey and custom-request refinements; full token consolidation remains.
 - [ ] Consolidate repeated storefront styles where safe; avoid a risky full CSS rewrite.
-- [~] Applied initial header, brand mark and footer polish; interaction and responsive review remains.
-- [~] Rebranded known customer-facing storefront labels, metadata and SEO defaults; final scan and runtime verification remain.
+- [~] Applied header, brand mark, editorial footer feature and responsive refinements; full interaction and visual review remains.
+- [~] Rebranded confirmed customer-facing storefront labels, metadata and generated SEO defaults; per-product/category SEO overrides remain data-owned and need a final content review.
 - [x] Verify the current storefront's public contact/social settings remain untouched; no dynamic brand-name setting existed in the inspected layout.
-- [ ] Check contrast, keyboard focus, reduced motion and small screens.
+- [~] Added visible focus treatments, reduced-motion safeguards and touch-first mobile refinements; complete contrast, keyboard and device testing remains.
 
 ### Phase 2 — cinematic homepage
-- [~] Replaced the generic cube with a custom layered 3D-printed vessel sculpture in SVG; finish the remaining homepage composition and verify visual quality.
-- [ ] Make both primary journeys obvious and functional.
+- [~] Replaced the generic cube with an original layered 3D-printed vessel sculpture in SVG and retained the dual discovery/custom paths; complete homepage visual and mobile review remains.
+- [x] Keep the two primary customer journeys functional: explore the catalogue and request a custom creation.
 - [ ] Upgrade manifesto, principles, capability panels and collection presentation.
 - [ ] Add refined section rhythm, reveal behavior and visual transitions.
 - [ ] Use real data/media only; preserve product loading, error and retry states.
 - [ ] Validate mobile hero layout and first-screen performance.
 
 ### Phase 3 — catalog and category experience
-- [ ] Refine product card hierarchy and imagery.
+- [~] Refined product-card hierarchy, surfaces, hover feedback and responsive catalog filter/search interactions; actual catalog media and content review remains.
 - [~] Added a compact touch-first horizontal category-filter rail on small screens, improved focus feedback and refined the catalog search surface; broader catalog review remains.
 - [ ] Confirm stock, variants, made-to-order and prices remain accurate.
 - [ ] Test empty, loading, error and narrow-screen layouts.
@@ -178,15 +178,15 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [ ] Verify add-to-cart snapshots and all variant edge cases.
 
 ### Phase 5 — cart, checkout and order lifecycle
-- [ ] Refine cart layout and quantity / removal feedback.
-- [ ] Refine checkout form hierarchy, delivery selection and validation messages.
-- [ ] Improve confirmation and order tracking presentation.
+- [~] Refined cart line layout, mobile stacking, image hover and focus feedback; quantity/removal regression review remains.
+- [~] Refined checkout panels, input focus, delivery method selection and sticky desktop order summary; delivery and validation end-to-end review remains.
+- [~] Improved confirmation, ticket framing and tracking presentation while retaining the printable order ticket; end-to-end verification remains.
 - [ ] Verify COD, DZD, delivery rates, server pricing and duplicate-submit protection.
 - [ ] Test mobile checkout end-to-end where test credentials/environment allow.
 
 ### Phase 6 — custom manufacturing
-- [ ] Refine custom-request brief and step hierarchy.
-- [ ] Improve upload guidance, progress, limits and summary.
+- [~] Refined custom-request panels, fields and mobile spacing; step hierarchy and content review remains.
+- [~] Improved the visual treatment of upload actions and uploaded-file list; verify real limits, progress and failure states without changing upload behavior.
 - [ ] Refine customer status and quote presentation.
 - [ ] Verify existing admin quote, approval and status workflows are unchanged.
 - [ ] Do not add automatic 3D geometry analysis or fabricated instant pricing.
@@ -198,7 +198,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [ ] Review bundle size, image loading, layout shift and 3D loading.
 - [ ] Check keyboard-only navigation, reduced motion, contrast and responsive widths.
 - [ ] Perform regression review of admin and protected business workflows.
-- [!] GitHub Actions CI passed on the previous UI heads; latest custom-request styling validation is still running. Vercel preview deployment fails and its logs are not accessible through the currently linked Vercel project scope.
+- [!] GitHub Actions validation is running for the latest custom-request styling batch. Vercel preview fails; latest deployment `dpl_536yMq7zN3JFLqsuXQfw7Xid8Edz` cannot be inspected through the currently linked Vercel project scope.
 - [ ] Prepare a PR with a clear summary, screenshots if available, test evidence and known limitations.
 
 ## 8. Definition of done
@@ -274,8 +274,8 @@ The redesign is ready for production review only when all required phases are co
 
 - Draft PR: [#8 — Printessa premium cinematic storefront experience](https://github.com/lunderclub9-gif/Printessa/pull/8).
 - The first PR commit passed GitHub Actions: migration filename validation, npm audit security gate, ESLint, TypeScript typecheck, unit tests and production build.
-- GitHub Actions CI also passed on the application-code head `0a615460ebc27a2a3f4081550f16776a41ce5aa8`, including migration filename validation, zero-advisory npm audit gate, ESLint, TypeScript typecheck, unit tests and production build. Later commits only adjust documentation.
-- Vercel's GitHub status for the latest application-code head reports a failed preview deployment. The connected Vercel tools return `not_found` for the deployment and list no Printessa project under the visible team scope, so the actual build logs and project settings cannot be inspected from this connection. This remains blocked pending matching Vercel access or the deployment build log; do not guess at a fix or represent the preview as successful.
+- GitHub Actions passed on multiple recent application-code heads, including the checkout/footer batch `fceb32a83f197324eb80a7eb52e6d251e04591f3`. The newest custom-request styling head `af7fc1e08bf6d0dd696adf62d59b52e6e233a397` is still running validation; documentation updates do not alter application code.
+- Vercel reports a failed preview on the latest application-code batch. Its status provides `npx vercel inspect dpl_536yMq7zN3JFLqsuXQfw7Xid8Edz --logs`, but the connected Vercel integration returns `not_found` for that deployment and lists no Printessa project in its visible team scope. Build logs and settings remain inaccessible; no settings or environment variables were changed.
 - Production `main` remains unchanged.
 
 ## 11. Handoff / how to continue in a new conversation

@@ -72,7 +72,7 @@ export default function InfoPage() {
     .filter((social): social is { key: string; label: string; url: string } => Boolean(social.url))
 
   return (
-    <div className="store-info-page mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="store-info-page mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <header className="studio-about-hero">
         <div className="studio-about-hero__copy">
           <p className="catalog-eyebrow"><span /> PRINTESSA · À PROPOS</p>

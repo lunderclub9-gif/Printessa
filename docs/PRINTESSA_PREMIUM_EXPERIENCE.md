@@ -217,6 +217,7 @@ The redesign is ready for production review only when all required phases are co
 ## 9. Change log
 
 ### 2026-11-29 — checkout status announcements
+- Full GitHub Actions run `46211899667` passed after the product-gallery, cart and checkout refinements.
 - Added assertive announcement for checkout submission errors, polite live updates for delivery quote loading, and accessible grouping for delivery-method choices.
 - The submit action now communicates its in-progress state with an explicit label and busy state; idempotency and all checkout RPC payloads remain untouched.
 

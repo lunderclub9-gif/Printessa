@@ -94,7 +94,7 @@ export default function TrackOrderPage() {
         )}
 
         <button type="submit" disabled={loading} aria-busy={loading} className="btn-primary w-full">
-          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Recherche…</> : <><Search className="h-4 w-4" /> Rechercher</>
+          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Recherche…</> : <><Search className="h-4 w-4" /> Rechercher</>}
         </button>
       </form>
 

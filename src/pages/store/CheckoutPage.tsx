@@ -278,8 +278,9 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="mb-2 text-3xl font-bold text-offwhite">Commander</h1>
+    <div className="checkout-page mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      <p className="catalog-eyebrow"><span /> DERNIÈRE ÉTAPE · COMMANDE SÉCURISÉE</p>
+      <h1 className="checkout-title">Votre création.<br /><span>Bientôt chez vous.</span></h1>
       <p className="mb-6 text-sm text-charcoal-400">
         Paiement à la livraison. Aucune carte bancaire n'est demandée.
       </p>

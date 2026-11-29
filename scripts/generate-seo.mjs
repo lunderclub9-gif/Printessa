@@ -103,6 +103,11 @@ const dist = path.resolve('dist')
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 const esc = (value = '') => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
+const safeLastmod = (value) => {
+  if (!value) return ''
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10)
+}
 // A database slug is data, not a trusted filesystem path. Keep each generated
 // page inside its intended route directory and skip malformed path segments.
 const isSafeSlug = (value) =>
@@ -195,7 +200,7 @@ for (const category of categories) {
   urls.push({ loc: categoryUrl, changefreq: 'weekly', priority: '0.7' })
 }
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((item) => `  <url><loc>${esc(item.loc)}</loc>${item.lastmod ? `<lastmod>${new Date(item.lastmod).toISOString().slice(0, 10)}</lastmod>` : ''}<changefreq>${item.changefreq}</changefreq><priority>${item.priority}</priority></url>`).join('\n')}\n</urlset>\n`
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((item) => `  <url><loc>${esc(item.loc)}</loc>${safeLastmod(item.lastmod) ? `<lastmod>${safeLastmod(item.lastmod)}</lastmod>` : ''}<changefreq>${item.changefreq}</changefreq><priority>${item.priority}</priority></url>`).join('\n')}\n</urlset>\n`
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap)
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /boutique/\nDisallow: /admin\nDisallow: /boutique/panier\nDisallow: /boutique/commande\nDisallow: /boutique/suivi\nSitemap: ${siteUrl}/sitemap.xml\n`)
 console.log(`[SEO] Pages statiques générées : ${products.length} produits, ${categories.length} catégories. Sitemap et robots.txt prêts.`)

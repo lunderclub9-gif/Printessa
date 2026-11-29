@@ -18,6 +18,7 @@ export default function ProductsPage() {
   // La recherche du bandeau arrive par l'URL (?q=...), ce qui rend le résultat
   // partageable et gère correctement le bouton Précédent du navigateur.
   const [search, setSearch] = useState(() => searchParams.get('q') ?? '')
+  const [debouncedSearch, setDebouncedSearch] = useState(() => searchParams.get('q') ?? '')
   const [activeCategory, setActiveCategory] = useState<string>('')
   const requestSequence = useRef(0)
 
@@ -57,6 +58,12 @@ export default function ProductsPage() {
     setSearch((current) => (current === urlQuery ? current : urlQuery))
   }, [urlQuery])
 
+  // Évite une requête Supabase à chaque caractère saisi, sans retarder la mise à jour de l’URL.
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => setDebouncedSearch(search), 280)
+    return () => window.clearTimeout(timeoutId)
+  }, [search])
+
   const loadProducts = useCallback(async () => {
     const requestId = ++requestSequence.current
     setLoading(true)
@@ -70,7 +77,7 @@ export default function ProductsPage() {
 
       if (activeCategory) query = query.eq('category_id', activeCategory)
       // La saisie est nettoyée pour protéger la syntaxe du filtre PostgREST.
-      const term = sanitizeSearchTerm(search)
+      const term = sanitizeSearchTerm(debouncedSearch)
       if (term) query = query.or(`name.ilike.%${term}%,description.ilike.%${term}%`)
 
       const { data, error } = await query
@@ -85,7 +92,7 @@ export default function ProductsPage() {
     } finally {
       if (requestId === requestSequence.current) setLoading(false)
     }
-  }, [activeCategory, search])
+  }, [activeCategory, debouncedSearch])
 
   useEffect(() => {
     void loadProducts()

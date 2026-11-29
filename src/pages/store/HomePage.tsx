@@ -9,7 +9,6 @@ import {
   Cpu,
   Layers3,
   Package,
-  Printer,
   RefreshCw,
   Sparkles,
   WandSparkles,

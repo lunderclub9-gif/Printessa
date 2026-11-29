@@ -143,16 +143,16 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [x] Inspect repository identity, default branch, current main SHA and available branches.
 - [x] Create isolated working branch from current main.
 - [x] Review existing product-improvement roadmap and identify protected behavior.
-- [ ] Audit existing cinematic branch and decide whether any safe, non-conflicting work should be ported.
+- [x] Audit existing cinematic branch; it is divergent, so no direct merge/port was made.
 - [ ] Record baseline build, lint, typecheck and test results.
-- [ ] Map storefront routes, components, styles, design tokens and existing responsive behavior.
-- [ ] Record remaining LUNDER-facing references and determine whether each is user-visible or historical/internal.
+- [~] Map core storefront routes/components and existing visual system; detailed page-by-page audit continues.
+- [~] Replaced confirmed visible storefront brand references in core pages and generated SEO; full repository-wide reference audit remains.
 
 ### Phase 1 — identity and global design system
-- [ ] Establish Printessa design tokens for color, typography, spacing, borders, shadows, radii and motion.
+- [~] Added a focused Printessa premium token layer and global storefront polish; full token consolidation remains.
 - [ ] Consolidate repeated storefront styles where safe; avoid a risky full CSS rewrite.
-- [ ] Polish header, brand mark, search, cart, mobile navigation and footer.
-- [ ] Replace confirmed customer-visible legacy LUNDER copy with Printessa wording.
+- [~] Applied initial header, brand mark and footer polish; interaction and responsive review remains.
+- [~] Rebranded known customer-facing storefront labels, metadata and SEO defaults; final scan and runtime verification remain.
 - [ ] Verify dynamic branding settings are still respected.
 - [ ] Check contrast, keyboard focus, reduced motion and small screens.
 
@@ -215,6 +215,13 @@ A phase is not complete just because the code was committed. Mark it `[x]` only 
 The redesign is ready for production review only when all required phases are complete, CI passes, the PR diff is reviewed, and a human can verify the deployment. Do not merge to `main` without explicit owner approval.
 
 ## 9. Change log
+
+### 2026-11-29 — first identity and design-system batch
+- Replaced confirmed LUNDER-facing labels in the homepage, shared store header, product cards, product detail, collection, category, cart, information, custom request, custom request status, order tracking and order confirmation views.
+- Updated static document metadata and generated SEO defaults / structured store naming to Printessa while retaining dynamic SEO settings and product-specific metadata overrides.
+- Added a focused premium CSS layer for the charcoal / ivory / cherry-red identity, header, hero, product-card feedback, focus visibility, mobile spacing and reduced-motion support.
+- No dependencies, routes, database schema, migrations, checkout rules or Supabase queries were changed.
+- Automated validation has not yet run; all UI changes remain pending CI and responsive/accessibility review.
 
 ### 2026-11-29 — project kickoff
 - Confirmed current default branch: `main`.

@@ -103,6 +103,10 @@ const dist = path.resolve('dist')
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 const esc = (value = '') => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
+// A database slug is data, not a trusted filesystem path. Keep each generated
+// page inside its intended route directory and skip malformed path segments.
+const isSafeSlug = (value) =>
+  typeof value === 'string' && value.length > 0 && value !== '.' && value !== '..' && !/[\\/\\0]/.test(value)
 function pageHtml({ title, description, keywords = [], canonical, image, schema, type = 'website' }) {
   let html = template
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`)
@@ -157,10 +161,10 @@ const urls = [
 
 const listingPath = path.join(dist, 'boutique', 'produits.html')
 fs.mkdirSync(path.dirname(listingPath), { recursive: true })
-fs.writeFileSync(listingPath, pageHtml({ title: settingsMap.seo_title || 'Boutique | PRINTESSA · STUDIO 3D', description: globalDescription, keywords: globalKeywords, canonical: `${siteUrl}/boutique/produits`, schema: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Boutique PRINTESSA · STUDIO 3D', url: `${siteUrl}/boutique/produits`, mainEntity: { '@type': 'ItemList', itemListElement: products.map((product, index) => ({ '@type': 'ListItem', position: index + 1, url: `${siteUrl}/boutique/produits/${encodeURIComponent(product.slug)}`, name: product.name })) } } }))
+fs.writeFileSync(listingPath, pageHtml({ title: settingsMap.seo_title || 'Boutique | PRINTESSA · STUDIO 3D', description: globalDescription, keywords: globalKeywords, canonical: `${siteUrl}/boutique/produits`, schema: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Boutique PRINTESSA · STUDIO 3D', url: `${siteUrl}/boutique/produits`, mainEntity: { '@type': 'ItemList', itemListElement: products.filter((product) => isSafeSlug(product.slug)).map((product, index) => ({ '@type': 'ListItem', position: index + 1, url: `${siteUrl}/boutique/produits/${encodeURIComponent(product.slug)}`, name: product.name })) } } }))
 
 for (const product of products) {
-  if (!product.slug) continue
+  if (!isSafeSlug(product.slug)) continue
   const productUrl = `${siteUrl}/boutique/produits/${encodeURIComponent(product.slug)}`
   const productImages = (imageByProduct.get(product.id) || []).sort((a, b) => Number(b.is_primary) - Number(a.is_primary))
   const image = productImages[0]?.image_url || undefined
@@ -178,9 +182,9 @@ for (const product of products) {
 }
 
 for (const category of categories) {
-  if (!category.slug) continue
+  if (!isSafeSlug(category.slug)) continue
   const categoryUrl = `${siteUrl}/boutique/categories/${encodeURIComponent(category.slug)}`
-  const categoryProducts = products.filter((product) => product.category_id === category.id)
+  const categoryProducts = products.filter((product) => product.category_id === category.id && isSafeSlug(product.slug))
   const seo = categorySeoById.get(category.id) || {}
   const description = seo.seo_description || category.description || `Découvrez les produits de la catégorie ${category.name} chez PRINTESSA · STUDIO 3D.`
   const title = seo.seo_title || `${category.name} | PRINTESSA · STUDIO 3D`

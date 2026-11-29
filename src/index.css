@@ -1633,3 +1633,43 @@
  .cart-content:has(.cart-alert) > .space-y-3,.cart-content:has(.cart-alert) > .cart-summary,.cart-content:has(.cart-alert) > .cart-actions { grid-column:auto; grid-row:auto; }
  .cart-content > .cart-alert { width:100%; }
 }
+
+
+/* The final customer-facing pages share the same studio visual language. */
+.track-order-page,.order-confirmation-page,.custom-status-page,.store-info-page { padding-top:clamp(2.2rem,5vw,4.5rem); padding-bottom:5rem; }
+.track-order-title,.store-info-title { margin-top:1rem; color:#f5f5f5; font-size:clamp(3rem,7vw,5rem); font-weight:800; letter-spacing:-.08em; line-height:.98; }
+.track-order-title span,.store-info-title span { color:#e56a75; }
+.track-order-page > p:nth-of-type(2),.store-info-lead { max-width:38rem; margin-top:1rem; color:#a5a1a8; font-size:.86rem; line-height:1.8; }
+.track-order-form,.track-order-result,.custom-status-summary,.store-info-contact,.store-info-policy {
+ border-color:rgb(245 245 245 / .1) !important;
+ background:linear-gradient(145deg,rgb(255 255 255 / .035),transparent 45%),#111114 !important;
+ box-shadow:0 18px 48px rgb(0 0 0 / .15);
+}
+.track-order-form { margin-top:2rem !important; padding:clamp(1.1rem,3vw,1.7rem) !important; }
+.track-order-form .label-text { color:#d5d0d7; }
+.track-order-result { border-left:2px solid #e32636 !important; }
+.order-confirmation-page { max-width:54rem; }
+.order-confirmation-message { padding:1.2rem 1.25rem; border:1px solid rgb(104 189 135 / .2); border-radius:.9rem; background:linear-gradient(110deg,rgb(104 189 135 / .07),transparent),#111114; }
+.order-confirmation-message h1 { color:#f5f5f5; font-size:clamp(1.2rem,3vw,1.7rem); letter-spacing:-.035em; }
+.order-confirmation-details > .admin-card { border-color:rgb(245 245 245 / .1); background:#111114; }
+.customer-order-ticket { border:1px dashed #cbd5e1 !important; box-shadow:0 22px 55px rgb(0 0 0 / .24) !important; }
+.customer-order-ticket button { min-height:2.8rem; }
+.custom-status-number { margin-top:1.2rem; color:#aaa4ad; letter-spacing:.12em; }
+.custom-status-title { margin-top:.5rem !important; color:#f5f5f5; font-size:clamp(2.2rem,5vw,3.6rem) !important; letter-spacing:-.06em; }
+.custom-status-summary { margin-top:1.5rem !important; padding:clamp(1rem,3vw,1.5rem) !important; line-height:1.8; }
+.custom-status-page > .admin-card { border-color:rgb(245 245 245 / .1); background:#111114; }
+.custom-status-page > .space-y-3 > .admin-card { border-color:rgb(245 245 245 / .1); background:linear-gradient(145deg,rgb(255 255 255 / .03),transparent 55%),#111114; }
+.store-info-title { font-size:clamp(3.4rem,8vw,5.7rem); }
+.store-info-contact { margin-top:2rem !important; padding:1.5rem !important; }
+.store-info-contact h2,.store-info-policy h2 { color:#f5f5f5; letter-spacing:-.025em; }
+.store-info-contact a { text-decoration-color:rgb(227 38 54 / .4); text-underline-offset:4px; }
+.store-info-contact a:hover { color:#fff; }
+.store-info-policy { padding:1.5rem !important; }
+.store-info-policy p { line-height:1.85; }
+@media (max-width:680px) {
+ .track-order-title,.store-info-title { font-size:clamp(2.8rem,13vw,4.2rem); }
+ .order-confirmation-message { padding:1rem; }
+ .order-confirmation-message > svg { width:1.35rem; height:1.35rem; }
+ .customer-order-ticket { padding:1rem !important; }
+ .store-info-contact,.store-info-policy { padding:1rem !important; }
+}

@@ -1886,3 +1886,41 @@
   }
   .product-card:hover { transform: none; box-shadow: none; }
 }
+
+
+/* Catalog interaction polish — compact, touch-first category navigation. */
+.catalog-filter:focus-visible,
+.catalog-category-links a:focus-visible {
+  outline: 2px solid #ff8994;
+  outline-offset: 3px;
+}
+.catalog-filter {
+  min-height: 2.55rem;
+  padding-inline: 1rem;
+  white-space: nowrap;
+}
+.catalog-filter.is-active {
+  box-shadow: 0 7px 22px rgb(217 47 66 / .2), inset 0 1px rgb(255 255 255 / .14);
+}
+.catalog-search:focus-within {
+  border-color: rgb(239 83 99 / .8);
+  box-shadow: 0 0 0 3px rgb(217 47 66 / .1), 0 12px 28px rgb(0 0 0 / .14);
+}
+@media (max-width: 680px) {
+  .catalog-heading { align-items: flex-start; }
+  .catalog-index { padding-top: .3rem; }
+  .catalog-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-right: -1rem;
+    padding-right: 1rem;
+    padding-bottom: .45rem;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .catalog-filters::-webkit-scrollbar { display: none; }
+  .catalog-filter { flex: 0 0 auto; scroll-snap-align: start; }
+  .catalog-toolbar { align-items: flex-start; }
+  .catalog-result-count { flex-direction: column; align-items: flex-end; gap: .15rem; }
+}

@@ -1,6 +1,6 @@
 import { Link, Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { Printer, Menu, X, ShoppingCart, Search, Phone, MessageCircle, Mail, Instagram, Facebook, Music2 } from 'lucide-react'
-import { useEffect, useLayoutEffect, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { useCart } from '@/lib/cart'
 import { supabase } from '@/lib/supabase'
 import { safeExternalUrl } from '@/lib/url'
@@ -19,12 +19,31 @@ const SOCIAL_LABELS: Record<string, string> = {
 
 export default function StoreLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const { count } = useCart()
   const navigate = useNavigate()
   const location = useLocation()
   const [settings, setSettings] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setMobileOpen(false)
+    setSearchOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const handleMenuKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setMobileOpen(false)
+        mobileMenuButtonRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleMenuKeyDown)
+    return () => window.removeEventListener('keydown', handleMenuKeyDown)
+  }, [mobileOpen])
 
   useEffect(() => {
     let active = true
@@ -159,6 +178,7 @@ export default function StoreLayout() {
               <Search className="h-5 w-5" />
             </button>
             <button
+              ref={mobileMenuButtonRef}
               className="md:hidden"
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
@@ -188,7 +208,7 @@ export default function StoreLayout() {
           </form>
         )}
 
-        <nav id="store-mobile-navigation" hidden={!mobileOpen} className="border-t border-charcoal-400/10 bg-charcoal-900 px-4 py-3 md:hidden">
+        <nav id="store-mobile-navigation" aria-label="Navigation mobile" hidden={!mobileOpen} className="border-t border-charcoal-400/10 bg-charcoal-900 px-4 py-3 md:hidden">
             <form onSubmit={submitSearch} className="mb-2" role="search">
               <input
                 type="search"

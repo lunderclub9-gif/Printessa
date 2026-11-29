@@ -100,7 +100,7 @@ export default function OrderConfirmationPage() {
 
       <div className="customer-order-ticket mb-6 rounded-xl border border-charcoal-400/20 bg-white p-5 text-slate-900 shadow-sm">
         <div className="text-center">
-          <p className="text-lg font-black tracking-widest">LUNDER 3D</p>
+          <p className="text-lg font-black tracking-widest">PRINTESSA</p>
           <p className="mt-1 text-xs text-slate-500">TICKET DE COMMANDE</p>
           <p className="mt-3 text-sm font-semibold text-green-700">Commande bien enregistrée</p>
         </div>

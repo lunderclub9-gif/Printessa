@@ -507,7 +507,7 @@ export default function ProductDetailPage() {
               </p>
             </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   )

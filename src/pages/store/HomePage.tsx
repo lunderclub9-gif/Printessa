@@ -214,7 +214,7 @@ export default function HomePage() {
 
       <section className="manifesto-section" id="atelier">
         <ScrollReveal className="manifesto-heading">
-          <span className="section-eyebrow">L'ESPRIT LUNDER / 001</span>
+          <span className="section-eyebrow">L'ESPRIT PRINTESSA / 001</span>
           <h2>
             Pas seulement imprimé.
             <br />
@@ -226,7 +226,7 @@ export default function HomePage() {
             Nous croyons que les bonnes idées méritent mieux qu'un écran. Elles méritent une forme,
             une texture, une présence. C'est là que notre atelier entre en jeu.
           </p>
-          <span className="manifesto-aside__mark">L.</span>
+          <span className="manifesto-aside__mark">P.</span>
         </ScrollReveal>
       </section>
 
@@ -308,7 +308,7 @@ export default function HomePage() {
       )}
 
       <section className="studio-statement">
-        <div className="studio-statement__backdrop" aria-hidden="true">L.</div>
+        <div className="studio-statement__backdrop" aria-hidden="true">P.</div>
         <ScrollReveal className="studio-statement__content">
           <span className="section-eyebrow">UNE IDÉE EN TÊTE ?</span>
           <h2>Le prochain objet<br /><em>pourrait être le vôtre.</em></h2>

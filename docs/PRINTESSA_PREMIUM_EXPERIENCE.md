@@ -216,6 +216,12 @@ The redesign is ready for production review only when all required phases are co
 
 ## 9. Change log
 
+### 2026-11-29 — product gallery resilience and option accessibility
+- Added an accessible product-loading announcement.
+- Added resilient fallbacks for failed main and thumbnail image URLs; a failed photo no longer unexpectedly switches the customer into 3D mode, and a failed fullscreen image closes its lightbox safely.
+- Made previous/next gallery navigation robust when the active image comes from a selected variant rather than the base gallery list.
+- Exposed option groups and color selection state to assistive technology without changing variant matching, stock, price or cart logic.
+
 ### 2026-11-29 — 3D viewer fullscreen accessibility
 - Made the existing 3D viewer fullscreen state a labelled modal dialog for assistive technology.
 - Locks background scrolling, moves focus to the fullscreen control, cycles keyboard focus between viewer controls, closes on Escape and restores focus when leaving fullscreen.

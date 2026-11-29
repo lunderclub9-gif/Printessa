@@ -36,9 +36,8 @@ try {
   validSiteUrl = false
 }
 if (!validSiteUrl) {
-  const message = '[SEO] URL publique absente, invalide ou encore définie sur un domaine exemple. Renseignez VITE_SITE_URL ou Paramètres > Référencement > URL publique du site.'
-  if (process.env.VERCEL === '1') throw new Error(message)
-  console.warn(message + ' Génération SEO ignorée pour un build local.')
+  const message = '[SEO] URL publique absente ou invalide. Le déploiement initial continue sans génération SEO ; renseignez VITE_SITE_URL après attribution du domaine Vercel pour activer les pages SEO, le sitemap et robots.txt.'
+  console.warn(message)
   process.exit(0)
 }
 

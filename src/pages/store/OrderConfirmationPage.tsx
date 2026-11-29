@@ -71,8 +71,8 @@ export default function OrderConfirmationPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-brand-red" />
+      <div role="status" aria-label="Chargement de la confirmation" className="flex min-h-64 items-center justify-center py-24">
+        <Loader2 className="h-8 w-8 animate-spin text-brand-red" /><span className="sr-only">Chargement de la confirmation…</span>
       </div>
     )
   }
@@ -82,7 +82,7 @@ export default function OrderConfirmationPage() {
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <Package className="mx-auto mb-4 h-12 w-12 text-charcoal-500" />
         <h1 className="text-xl font-semibold text-offwhite">Commande introuvable</h1>
-        <p className="mt-2 text-sm text-charcoal-400">{error}</p>
+        <p role="alert" className="mt-2 text-sm text-charcoal-400">{error}</p>
         {token && (
           <button type="button" onClick={() => setRetryKey((value) => value + 1)} className="btn-secondary mt-6">
             Réessayer
@@ -100,7 +100,7 @@ export default function OrderConfirmationPage() {
 
       <div className="customer-order-ticket mb-6 rounded-xl border border-charcoal-400/20 bg-white p-5 text-slate-900 shadow-sm">
         <div className="text-center">
-          <p className="text-lg font-black tracking-widest">LUNDER 3D</p>
+          <p className="text-lg font-black tracking-widest">PRINTESSA</p>
           <p className="mt-1 text-xs text-slate-500">TICKET DE COMMANDE</p>
           <p className="mt-3 text-sm font-semibold text-green-700">Commande bien enregistrée</p>
         </div>

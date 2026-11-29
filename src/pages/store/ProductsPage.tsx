@@ -18,6 +18,7 @@ export default function ProductsPage() {
   // La recherche du bandeau arrive par l'URL (?q=...), ce qui rend le résultat
   // partageable et gère correctement le bouton Précédent du navigateur.
   const [search, setSearch] = useState(() => searchParams.get('q') ?? '')
+  const [debouncedSearch, setDebouncedSearch] = useState(() => searchParams.get('q') ?? '')
   const [activeCategory, setActiveCategory] = useState<string>('')
   const requestSequence = useRef(0)
 
@@ -49,13 +50,19 @@ export default function ProductsPage() {
   }, [categoriesRetry])
 
   useEffect(() => {
-    setPageSeo({ title: 'Boutique | LUNDER’S 3D STUDIO', description: 'Découvrez notre catalogue de produits imprimés en 3D et de créations sur mesure en Algérie.', canonicalUrl: `${window.location.origin}/boutique/produits` })
+    setPageSeo({ title: 'Boutique | PRINTESSA · STUDIO 3D', description: 'Découvrez notre catalogue de produits imprimés en 3D et de créations sur mesure en Algérie.', canonicalUrl: `${window.location.origin}/boutique/produits` })
   }, [])
 
   const urlQuery = searchParams.get('q') ?? ''
   useEffect(() => {
     setSearch((current) => (current === urlQuery ? current : urlQuery))
   }, [urlQuery])
+
+  // Évite une requête Supabase à chaque caractère saisi, sans retarder la mise à jour de l’URL.
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => setDebouncedSearch(search), 280)
+    return () => window.clearTimeout(timeoutId)
+  }, [search])
 
   const loadProducts = useCallback(async () => {
     const requestId = ++requestSequence.current
@@ -70,7 +77,7 @@ export default function ProductsPage() {
 
       if (activeCategory) query = query.eq('category_id', activeCategory)
       // La saisie est nettoyée pour protéger la syntaxe du filtre PostgREST.
-      const term = sanitizeSearchTerm(search)
+      const term = sanitizeSearchTerm(debouncedSearch)
       if (term) query = query.or(`name.ilike.%${term}%,description.ilike.%${term}%`)
 
       const { data, error } = await query
@@ -85,7 +92,7 @@ export default function ProductsPage() {
     } finally {
       if (requestId === requestSequence.current) setLoading(false)
     }
-  }, [activeCategory, search])
+  }, [activeCategory, debouncedSearch])
 
   useEffect(() => {
     void loadProducts()
@@ -112,7 +119,7 @@ export default function ProductsPage() {
     <div className="catalog-page mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <header className="catalog-heading">
         <div>
-          <p className="catalog-eyebrow"><span /> COLLECTION LUNDER · 3D PRINTED</p>
+          <p className="catalog-eyebrow"><span /> COLLECTION PRINTESSA · 3D PRINTED</p>
           <h1>La boutique<span>.</span></h1>
           <p className="catalog-intro">Des créations pensées avec précision, fabriquées avec passion. Trouvez la pièce qui vous ressemble.</p>
         </div>
@@ -193,7 +200,7 @@ export default function ProductsPage() {
       )}
 
       {loading ? (
-        <div className="products-loading" aria-busy="true">
+        <div className="products-loading" role="status" aria-busy="true">
           <Package className="h-8 w-8 animate-pulse text-brand-red" />
           <span>Les créations prennent forme…</span>
         </div>
@@ -216,6 +223,8 @@ export default function ProductsPage() {
               Effacer les filtres
             </button>
           )}
+          <p className="mt-5 text-sm text-charcoal-400">Vous imaginez une pièce qui n’existe pas encore ?</p>
+          <Link to="/boutique/sur-mesure" className="btn-primary mt-3">Parler de mon projet</Link>
         </div>
       ) : (
         <div className="catalog-grid">

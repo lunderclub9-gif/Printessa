@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ArrowUpRight, Package } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Product } from '@/lib/supabase'
@@ -11,6 +12,7 @@ type Props = {
 }
 
 export default function ProductCard({ product, imageUrl }: Props) {
+  const [imageFailed, setImageFailed] = useState(false)
   const { available, label: availabilityLabel } = getProductAvailability(product)
 
   return (
@@ -28,10 +30,11 @@ export default function ProductCard({ product, imageUrl }: Props) {
       className="product-card group card"
     >
       <div className="product-card__media">
-        {imageUrl ? (
+        {imageUrl && !imageFailed ? (
           <img
             src={imageUrl}
             alt={product.name}
+            onError={() => setImageFailed(true)}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover"
@@ -54,7 +57,7 @@ export default function ProductCard({ product, imageUrl }: Props) {
         <div className="flex min-h-4 items-center justify-between gap-2">
           {product.category ? (
             <span className="product-card__category">{product.category.name}</span>
-          ) : <span className="product-card__category">LUNDER STUDIO</span>}
+          ) : <span className="product-card__category">PRINTESSA</span>}
         </div>
         <h3 className="product-card__title">{product.name}</h3>
         <div className="product-card__footer">

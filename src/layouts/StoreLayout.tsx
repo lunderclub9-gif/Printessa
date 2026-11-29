@@ -1,6 +1,6 @@
 import { Link, Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { Printer, Menu, X, ShoppingCart, Search, Phone, MessageCircle, Mail, Instagram, Facebook, Music2 } from 'lucide-react'
-import { useEffect, useLayoutEffect, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { useCart } from '@/lib/cart'
 import { supabase } from '@/lib/supabase'
 import { safeExternalUrl } from '@/lib/url'
@@ -19,12 +19,31 @@ const SOCIAL_LABELS: Record<string, string> = {
 
 export default function StoreLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const { count } = useCart()
   const navigate = useNavigate()
   const location = useLocation()
   const [settings, setSettings] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setMobileOpen(false)
+    setSearchOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const handleMenuKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setMobileOpen(false)
+        mobileMenuButtonRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleMenuKeyDown)
+    return () => window.removeEventListener('keydown', handleMenuKeyDown)
+  }, [mobileOpen])
 
   useEffect(() => {
     let active = true
@@ -55,26 +74,26 @@ export default function StoreLayout() {
   useLayoutEffect(() => {
     const path = location.pathname
     const page = path === '/boutique'
-      ? { title: "LUNDER'S 3D STUDIO — Impression 3D en Algérie", description: "Design · Print · Create. Impression 3D et fabrication sur mesure en Algérie." }
+      ? { title: "PRINTESSA · STUDIO 3D — Impression 3D en Algérie", description: "Design · Print · Create. Impression 3D et fabrication sur mesure en Algérie." }
       : path === '/boutique/produits'
-        ? { title: "Boutique | LUNDER'S 3D STUDIO", description: "Découvrez notre catalogue de produits imprimés en 3D et de créations sur mesure en Algérie." }
+        ? { title: "Boutique | PRINTESSA · STUDIO 3D", description: "Découvrez notre catalogue de produits imprimés en 3D et de créations sur mesure en Algérie." }
         : path === '/boutique/panier'
-          ? { title: "Mon panier | LUNDER'S 3D STUDIO", description: "Consultez les articles sélectionnés avant de passer votre commande." }
+          ? { title: "Mon panier | PRINTESSA · STUDIO 3D", description: "Consultez les articles sélectionnés avant de passer votre commande." }
           : path === '/boutique/commande'
-            ? { title: "Commander | LUNDER'S 3D STUDIO", description: "Finalisez votre commande avec paiement à la livraison en Algérie." }
+            ? { title: "Commander | PRINTESSA · STUDIO 3D", description: "Finalisez votre commande avec paiement à la livraison en Algérie." }
             : path === '/boutique/sur-mesure'
-              ? { title: "Fabrication sur mesure | LUNDER'S 3D STUDIO", description: "Décrivez votre projet et demandez une fabrication 3D sur mesure en Algérie." }
+              ? { title: "Fabrication sur mesure | PRINTESSA · STUDIO 3D", description: "Décrivez votre projet et demandez une fabrication 3D sur mesure en Algérie." }
               : path === '/boutique/informations'
-                ? { title: "Informations et politiques | LUNDER'S 3D STUDIO", description: "Retrouvez les informations, conditions et politiques de la boutique." }
+                ? { title: "Informations et politiques | PRINTESSA · STUDIO 3D", description: "Retrouvez les informations, conditions et politiques de la boutique." }
                 : path.startsWith('/boutique/produits/')
-                  ? { title: "Produit | LUNDER'S 3D STUDIO", description: "Découvrez ce produit imprimé en 3D." }
+                  ? { title: "Produit | PRINTESSA · STUDIO 3D", description: "Découvrez ce produit imprimé en 3D." }
                   : path.startsWith('/boutique/categories/')
-                    ? { title: "Catégorie | LUNDER'S 3D STUDIO", description: "Découvrez les produits de cette catégorie." }
+                    ? { title: "Catégorie | PRINTESSA · STUDIO 3D", description: "Découvrez les produits de cette catégorie." }
                     : path.includes('/confirmation')
-                      ? { title: "Confirmation de commande | LUNDER'S 3D STUDIO", description: "Consultez le récapitulatif de votre commande." }
+                      ? { title: "Confirmation de commande | PRINTESSA · STUDIO 3D", description: "Consultez le récapitulatif de votre commande." }
                       : path.includes('/suivi')
-                        ? { title: "Suivi | LUNDER'S 3D STUDIO", description: "Consultez le suivi de votre commande ou de votre demande." }
-                        : { title: "LUNDER'S 3D STUDIO", description: "Impression 3D et fabrication sur mesure en Algérie." }
+                        ? { title: "Suivi | PRINTESSA · STUDIO 3D", description: "Consultez le suivi de votre commande ou de votre demande." }
+                        : { title: "PRINTESSA · STUDIO 3D", description: "Impression 3D et fabrication sur mesure en Algérie." }
 
     setPageSeo({
       title: page.title,
@@ -116,7 +135,7 @@ export default function StoreLayout() {
               <Printer className="h-5 w-5 text-white" />
             </div>
             <div className="hidden sm:block">
-              <div className="text-sm font-bold tracking-wide text-offwhite">LUNDER'S 3D STUDIO</div>
+              <div className="text-sm font-bold tracking-wide text-offwhite">PRINTESSA · STUDIO 3D</div>
               <div className="text-[10px] font-medium tracking-widest text-charcoal-300">DESIGN · PRINT · CREATE</div>
             </div>
           </Link>
@@ -153,15 +172,19 @@ export default function StoreLayout() {
               className="btn-ghost hidden md:inline-flex"
               aria-label="Rechercher"
               aria-expanded={searchOpen}
+              aria-controls="store-desktop-search"
               type="button"
               onClick={() => setSearchOpen((open) => !open)}
             >
               <Search className="h-5 w-5" />
             </button>
             <button
+              ref={mobileMenuButtonRef}
               className="md:hidden"
               onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label="Menu"
+              aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="store-mobile-navigation"
               type="button"
             >
               {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -170,7 +193,7 @@ export default function StoreLayout() {
         </div>
 
         {searchOpen && (
-          <form onSubmit={submitSearch} className="hidden border-t border-charcoal-400/10 px-4 py-3 md:block" role="search">
+          <form id="store-desktop-search" onSubmit={submitSearch} className="hidden border-t border-charcoal-400/10 px-4 py-3 md:block" role="search">
             <div className="relative mx-auto max-w-3xl">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-charcoal-400" />
               <input
@@ -186,8 +209,7 @@ export default function StoreLayout() {
           </form>
         )}
 
-        {mobileOpen && (
-          <nav className="border-t border-charcoal-400/10 bg-charcoal-900 px-4 py-3 md:hidden">
+        <nav id="store-mobile-navigation" aria-label="Navigation mobile" hidden={!mobileOpen} className="border-t border-charcoal-400/10 bg-charcoal-900 px-4 py-3 md:hidden">
             <form onSubmit={submitSearch} className="mb-2" role="search">
               <input
                 type="search"
@@ -227,8 +249,7 @@ export default function StoreLayout() {
             >
               Suivre ma commande
             </NavLink>
-          </nav>
-        )}
+        </nav>
       </header>
 
       <main className="store-main min-h-[calc(100vh-4rem)]">
@@ -237,12 +258,23 @@ export default function StoreLayout() {
 
       <footer className="store-footer border-t border-charcoal-400/10 bg-charcoal-950 py-8">
         <div className="store-footer__inner mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="store-footer__feature">
+            <div className="store-footer__feature-copy">
+              <p className="catalog-eyebrow"><span /> L'ATELIER PRINTESSA</p>
+              <h2>Les idées prennent <span>forme.</span></h2>
+              <p>Un objet imaginé pour vous. Une pièce façonnée couche après couche. Une création qui n'appartient qu'à vous.</p>
+            </div>
+            <div className="store-footer__feature-actions">
+              <Link to="/boutique/produits" className="btn-primary">Explorer les créations</Link>
+              <Link to="/boutique/sur-mesure" className="btn-ghost">Imaginer une pièce <span aria-hidden="true">↗</span></Link>
+            </div>
+          </div>
           <div className="store-footer__content flex flex-col items-center gap-4 text-center">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-red">
                 <Printer className="h-4 w-4 text-white" />
               </div>
-              <span className="text-sm font-bold tracking-wide">LUNDER'S 3D STUDIO</span>
+              <span className="text-sm font-bold tracking-wide">PRINTESSA · STUDIO 3D</span>
             </div>
             <p className="text-xs text-charcoal-400">DESIGN · PRINT · CREATE — From Imagination to Reality</p>
             <p className="text-xs text-charcoal-500">Algérie · Paiement à la livraison</p>

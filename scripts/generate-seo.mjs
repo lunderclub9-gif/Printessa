@@ -103,6 +103,15 @@ const dist = path.resolve('dist')
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 const esc = (value = '') => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
+const safeLastmod = (value) => {
+  if (!value) return ''
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10)
+}
+// A database slug is data, not a trusted filesystem path. Keep each generated
+// page inside its intended route directory and skip malformed path segments.
+const isSafeSlug = (value) =>
+  typeof value === 'string' && value.length > 0 && value !== '.' && value !== '..' && !value.includes('/') && !value.includes('\\') && !value.includes(String.fromCharCode(0))
 function pageHtml({ title, description, keywords = [], canonical, image, schema, type = 'website' }) {
   let html = template
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`)
@@ -127,20 +136,20 @@ function pageHtml({ title, description, keywords = [], canonical, image, schema,
   return html.replace('</head>', `    ${extras}\n  </head>`)
 }
 
-const globalTitle = settingsMap.seo_title || `LUNDER'S 3D STUDIO — Impression 3D en Algérie`
-const globalDescription = settingsMap.seo_description || 'Impression 3D et fabrication sur mesure en Algérie. Découvrez le catalogue LUNDER’S 3D STUDIO.'
+const globalTitle = settingsMap.seo_title || `PRINTESSA · STUDIO 3D — Impression 3D en Algérie`
+const globalDescription = settingsMap.seo_description || 'Impression 3D et fabrication sur mesure en Algérie. Découvrez le catalogue PRINTESSA · STUDIO 3D.'
 const globalKeywords = (settingsMap.seo_keywords || '').split(',').map((word) => word.trim()).filter(Boolean)
 fs.writeFileSync(path.join(dist, 'index.html'), pageHtml({
   title: globalTitle,
   description: globalDescription,
   keywords: globalKeywords,
   canonical: `${siteUrl}/boutique`,
-  schema: { '@context': 'https://schema.org', '@type': 'Store', name: "LUNDER'S 3D STUDIO", url: `${siteUrl}/boutique`, description: globalDescription, areaServed: { '@type': 'Country', name: 'Algeria' } },
+  schema: { '@context': 'https://schema.org', '@type': 'Store', name: "PRINTESSA · STUDIO 3D", url: `${siteUrl}/boutique`, description: globalDescription, areaServed: { '@type': 'Country', name: 'Algeria' } },
 }))
 
 const staticPages = [
-  { path: 'sur-mesure', title: 'Fabrication sur mesure | LUNDER’S 3D STUDIO', description: 'Décrivez votre projet et demandez une fabrication 3D sur mesure en Algérie.' },
-  { path: 'informations', title: 'Informations et politiques | LUNDER’S 3D STUDIO', description: 'Retrouvez les informations, conditions et politiques de LUNDER’S 3D STUDIO.' },
+  { path: 'sur-mesure', title: 'Fabrication sur mesure | PRINTESSA · STUDIO 3D', description: 'Décrivez votre projet et demandez une fabrication 3D sur mesure en Algérie.' },
+  { path: 'informations', title: 'Informations et politiques | PRINTESSA · STUDIO 3D', description: 'Retrouvez les informations, conditions et politiques de PRINTESSA · STUDIO 3D.' },
 ]
 for (const page of staticPages) {
   const filename = path.join(dist, 'boutique', `${page.path}.html`)
@@ -157,15 +166,15 @@ const urls = [
 
 const listingPath = path.join(dist, 'boutique', 'produits.html')
 fs.mkdirSync(path.dirname(listingPath), { recursive: true })
-fs.writeFileSync(listingPath, pageHtml({ title: settingsMap.seo_title || 'Boutique | LUNDER’S 3D STUDIO', description: globalDescription, keywords: globalKeywords, canonical: `${siteUrl}/boutique/produits`, schema: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Boutique LUNDER’S 3D STUDIO', url: `${siteUrl}/boutique/produits`, mainEntity: { '@type': 'ItemList', itemListElement: products.map((product, index) => ({ '@type': 'ListItem', position: index + 1, url: `${siteUrl}/boutique/produits/${encodeURIComponent(product.slug)}`, name: product.name })) } } }))
+fs.writeFileSync(listingPath, pageHtml({ title: settingsMap.seo_title || 'Boutique | PRINTESSA · STUDIO 3D', description: globalDescription, keywords: globalKeywords, canonical: `${siteUrl}/boutique/produits`, schema: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Boutique PRINTESSA · STUDIO 3D', url: `${siteUrl}/boutique/produits`, mainEntity: { '@type': 'ItemList', itemListElement: products.filter((product) => isSafeSlug(product.slug)).map((product, index) => ({ '@type': 'ListItem', position: index + 1, url: `${siteUrl}/boutique/produits/${encodeURIComponent(product.slug)}`, name: product.name })) } } }))
 
 for (const product of products) {
-  if (!product.slug) continue
+  if (!isSafeSlug(product.slug)) continue
   const productUrl = `${siteUrl}/boutique/produits/${encodeURIComponent(product.slug)}`
   const productImages = (imageByProduct.get(product.id) || []).sort((a, b) => Number(b.is_primary) - Number(a.is_primary))
   const image = productImages[0]?.image_url || undefined
-  const description = product.seo_description || product.description || `${product.name} disponible chez LUNDER'S 3D STUDIO en Algérie.`
-  const title = product.seo_title || `${product.name} | LUNDER'S 3D STUDIO`
+  const description = product.seo_description || product.description || `${product.name} disponible chez PRINTESSA · STUDIO 3D en Algérie.`
+  const title = product.seo_title || `${product.name} | PRINTESSA · STUDIO 3D`
   const schema = {
     '@context': 'https://schema.org', '@type': 'Product', name: product.name, description,
     sku: product.sku || product.id, url: productUrl, ...(image ? { image: productImages.map((item) => item.image_url) } : {}),
@@ -178,12 +187,12 @@ for (const product of products) {
 }
 
 for (const category of categories) {
-  if (!category.slug) continue
+  if (!isSafeSlug(category.slug)) continue
   const categoryUrl = `${siteUrl}/boutique/categories/${encodeURIComponent(category.slug)}`
-  const categoryProducts = products.filter((product) => product.category_id === category.id)
+  const categoryProducts = products.filter((product) => product.category_id === category.id && isSafeSlug(product.slug))
   const seo = categorySeoById.get(category.id) || {}
-  const description = seo.seo_description || category.description || `Découvrez les produits de la catégorie ${category.name} chez LUNDER'S 3D STUDIO.`
-  const title = seo.seo_title || `${category.name} | LUNDER'S 3D STUDIO`
+  const description = seo.seo_description || category.description || `Découvrez les produits de la catégorie ${category.name} chez PRINTESSA · STUDIO 3D.`
+  const title = seo.seo_title || `${category.name} | PRINTESSA · STUDIO 3D`
   const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: category.name, description, url: categoryUrl, mainEntity: { '@type': 'ItemList', itemListElement: categoryProducts.map((product, index) => ({ '@type': 'ListItem', position: index + 1, url: `${siteUrl}/boutique/produits/${encodeURIComponent(product.slug)}`, name: product.name })) } }
   const filename = path.join(dist, 'boutique', 'categories', `${category.slug}.html`)
   fs.mkdirSync(path.dirname(filename), { recursive: true })
@@ -191,7 +200,7 @@ for (const category of categories) {
   urls.push({ loc: categoryUrl, changefreq: 'weekly', priority: '0.7' })
 }
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((item) => `  <url><loc>${esc(item.loc)}</loc>${item.lastmod ? `<lastmod>${new Date(item.lastmod).toISOString().slice(0, 10)}</lastmod>` : ''}<changefreq>${item.changefreq}</changefreq><priority>${item.priority}</priority></url>`).join('\n')}\n</urlset>\n`
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((item) => `  <url><loc>${esc(item.loc)}</loc>${safeLastmod(item.lastmod) ? `<lastmod>${safeLastmod(item.lastmod)}</lastmod>` : ''}<changefreq>${item.changefreq}</changefreq><priority>${item.priority}</priority></url>`).join('\n')}\n</urlset>\n`
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap)
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /boutique/\nDisallow: /admin\nDisallow: /boutique/panier\nDisallow: /boutique/commande\nDisallow: /boutique/suivi\nSitemap: ${siteUrl}/sitemap.xml\n`)
 console.log(`[SEO] Pages statiques générées : ${products.length} produits, ${categories.length} catégories. Sitemap et robots.txt prêts.`)

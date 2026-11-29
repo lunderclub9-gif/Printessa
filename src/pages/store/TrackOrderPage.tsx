@@ -56,13 +56,13 @@ export default function TrackOrderPage() {
 
   return (
     <div className="track-order-page mx-auto max-w-2xl px-4 py-10 sm:px-6">
-      <p className="catalog-eyebrow"><span /> APRÈS VOTRE COMMANDE · LUNDER STUDIO</p>
+      <p className="catalog-eyebrow"><span /> APRÈS VOTRE COMMANDE · PRINTESSA</p>
       <h1 className="track-order-title">Votre commande.<br /><span>En chemin.</span></h1>
       <p className="mt-2 text-sm text-charcoal-400">
         Saisissez votre numéro de commande et le téléphone utilisé lors de la commande.
       </p>
 
-      <form onSubmit={handleSubmit} className="track-order-form admin-card mt-6 space-y-4">
+      <form onSubmit={handleSubmit} aria-busy={loading} className="track-order-form admin-card mt-6 space-y-4">
         <label className="block">
           <span className="label-text">Numéro de commande</span>
           <input
@@ -71,7 +71,7 @@ export default function TrackOrderPage() {
             value={orderNumber}
             onChange={(event) => setOrderNumber(event.target.value)}
             className="input-field font-mono"
-            placeholder="LND-2026-00001"
+            placeholder="Votre numéro de commande"
           />
         </label>
         <label className="block">
@@ -88,14 +88,13 @@ export default function TrackOrderPage() {
         </label>
 
         {error && (
-          <p className="rounded-lg border border-brand-red/30 bg-brand-red/10 px-4 py-3 text-sm text-brand-red-light">
+          <p role="alert" aria-live="assertive" className="rounded-lg border border-brand-red/30 bg-brand-red/10 px-4 py-3 text-sm text-brand-red-light">
             {error}
           </p>
         )}
 
-        <button type="submit" disabled={loading} className="btn-primary w-full">
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-          Rechercher
+        <button type="submit" disabled={loading} aria-busy={loading} className="btn-primary w-full">
+          {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Recherche…</> : <><Search className="h-4 w-4" /> Rechercher</>}
         </button>
       </form>
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, Package, Loader2, ShoppingCart, Check, ChevronLeft, ChevronRight, Maximize2, X, Image as ImageIcon, Box } from 'lucide-react'
 import {
@@ -24,11 +24,14 @@ export default function ProductDetailPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [activeImage, setActiveImage] = useState<string | null>(null)
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({})
   const [mediaMode, setMediaMode] = useState<'photos' | '3d'>('photos')
   const [modelSrc, setModelSrc] = useState<string | null>(null)
   const [modelLoading, setModelLoading] = useState(false)
   const [modelLoadError, setModelLoadError] = useState(false)
   const [imageFullscreen, setImageFullscreen] = useState(false)
+  const fullscreenTriggerRef = useRef<HTMLButtonElement>(null)
+  const fullscreenCloseRef = useRef<HTMLButtonElement>(null)
   const [selectedColor, setSelectedColor] = useState<string | null>(null)
   const [selection, setSelection] = useState<Record<string, string>>({})
   const [added, setAdded] = useState(false)
@@ -48,6 +51,7 @@ export default function ProductDetailPage() {
       setLoadError(null)
       setProduct(null)
       setImages([])
+      setFailedImages({})
       setOptions([])
       setVariants([])
       setSelection({})
@@ -150,11 +154,37 @@ export default function ProductDetailPage() {
   }, [product?.id, product?.model_url])
 
   useEffect(() => {
+    if (!imageFullscreen) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    fullscreenCloseRef.current?.focus()
+
+    const handleDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setImageFullscreen(false)
+      } else if (event.key === 'Tab') {
+        // The lightbox contains one action; keep keyboard focus inside it.
+        event.preventDefault()
+        fullscreenCloseRef.current?.focus()
+      }
+    }
+
+    window.addEventListener('keydown', handleDialogKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleDialogKeyDown)
+      document.body.style.overflow = previousOverflow
+      fullscreenTriggerRef.current?.focus()
+    }
+  }, [imageFullscreen])
+
+  useEffect(() => {
     if (!product) return
-    const description = product.seo_description?.trim() || product.description?.trim() || `${product.name} — disponible chez LUNDER'S 3D STUDIO en Algérie.`
+    const description = product.seo_description?.trim() || product.description?.trim() || `${product.name} — disponible chez PRINTESSA en Algérie.`
     const image = images.find((item) => item.is_primary)?.image_url ?? images[0]?.image_url ?? undefined
     setPageSeo({
-      title: product.seo_title?.trim() || `${product.name} | LUNDER'S 3D STUDIO`,
+      title: product.seo_title?.trim() || `${product.name} | PRINTESSA`,
       description,
       keywords: product.seo_keywords ?? [],
       canonicalUrl: `${window.location.origin}/boutique/produits/${encodeURIComponent(product.slug)}`,
@@ -228,8 +258,9 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24">
+      <div role="status" aria-label="Chargement du produit" className="flex min-h-64 items-center justify-center py-24">
         <Loader2 className="h-8 w-8 animate-spin text-brand-red" />
+        <span className="sr-only">Chargement du produit…</span>
       </div>
     )
   }
@@ -323,16 +354,21 @@ export default function ProductDetailPage() {
                 {modelLoading ? <Loader2 className="h-8 w-8 animate-spin text-brand-red" /> : <p role="status" className="px-6 text-center text-sm text-charcoal-400">{modelLoadError ? 'Impossible de charger le modèle 3D. Réessayez plus tard.' : 'Le modèle 3D n’est pas disponible pour le moment.'}</p>}
               </div>
             )
-          ) : activeImage ? (
+          ) : activeImage && !failedImages[activeImage] ? (
             <div className="product-main-image group relative aspect-square overflow-hidden rounded-xl border border-charcoal-400/15 bg-charcoal-800">
-              <img src={activeImage} alt={product.name} className="h-full w-full object-contain" />
+              <img src={activeImage} alt={product.name} onError={() => { setFailedImages((current) => ({ ...current, [activeImage]: true })); setImageFullscreen(false) }} className="h-full w-full object-contain" />
               {images.length > 1 && (
                 <>
-                  <button type="button" onClick={() => { const index = images.findIndex((img) => img.image_url === activeImage); setActiveImage(images[(index - 1 + images.length) % images.length].image_url) }} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-2 text-white" aria-label="Photo précédente"><ChevronLeft className="h-5 w-5" /></button>
-                  <button type="button" onClick={() => { const index = images.findIndex((img) => img.image_url === activeImage); setActiveImage(images[(index + 1) % images.length].image_url) }} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-2 text-white" aria-label="Photo suivante"><ChevronRight className="h-5 w-5" /></button>
+                  <button type="button" onClick={() => { const index = images.findIndex((img) => img.image_url === activeImage); setActiveImage(images[(index < 0 ? images.length - 1 : index - 1 + images.length) % images.length].image_url) }} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-2 text-white" aria-label="Photo précédente"><ChevronLeft className="h-5 w-5" /></button>
+                  <button type="button" onClick={() => { const index = images.findIndex((img) => img.image_url === activeImage); setActiveImage(images[index < 0 ? 0 : (index + 1) % images.length].image_url) }} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-2 text-white" aria-label="Photo suivante"><ChevronRight className="h-5 w-5" /></button>
                 </>
               )}
-              <button type="button" onClick={() => setImageFullscreen(true)} className="absolute bottom-3 right-3 rounded-lg bg-black/65 p-2 text-white" aria-label="Agrandir la photo"><Maximize2 className="h-4 w-4" /></button>
+              <button ref={fullscreenTriggerRef} type="button" onClick={() => setImageFullscreen(true)} className="absolute bottom-3 right-3 rounded-lg bg-black/65 p-2 text-white" aria-label="Agrandir la photo"><Maximize2 className="h-4 w-4" /></button>
+            </div>
+          ) : activeImage && failedImages[activeImage] ? (
+            <div className="flex aspect-square flex-col items-center justify-center gap-3 rounded-xl border border-charcoal-400/15 bg-charcoal-800">
+              <Package className="h-12 w-12 text-charcoal-600" />
+              <p className="text-xs text-charcoal-400">Cette photo n’est plus disponible</p>
             </div>
           ) : product.model_url ? (
             modelSrc ? (
@@ -343,8 +379,9 @@ export default function ProductDetailPage() {
               </div>
             )
           ) : (
-            <div className="flex aspect-square items-center justify-center rounded-xl border border-charcoal-400/15 bg-charcoal-800">
+            <div className="flex aspect-square flex-col items-center justify-center gap-3 rounded-xl border border-charcoal-400/15 bg-charcoal-800">
               <Package className="h-12 w-12 text-charcoal-600" />
+              <p className="text-xs text-charcoal-400">Aperçu photo indisponible</p>
             </div>
           )}
 
@@ -352,14 +389,14 @@ export default function ProductDetailPage() {
             <div className="product-thumbnails grid grid-cols-4 gap-2 sm:grid-cols-5">
               {images.map((img) => (
                 <button key={img.id} type="button" onClick={() => setActiveImage(img.image_url)} aria-label={`Afficher ${img.alt_text || 'la photo'}`} aria-pressed={activeImage === img.image_url} className={`aspect-square overflow-hidden rounded-lg border-2 transition-colors ${activeImage === img.image_url ? 'border-brand-red' : 'border-transparent hover:border-charcoal-400'}`}>
-                  <img src={img.image_url} alt={img.alt_text ?? product.name} loading="lazy" className="h-full w-full object-cover" />
+                  {failedImages[img.image_url] ? <Package className="h-7 w-7 text-charcoal-500" aria-hidden="true" /> : <img src={img.image_url} alt={img.alt_text ?? product.name} loading="lazy" onError={() => setFailedImages((current) => ({ ...current, [img.image_url]: true }))} className="h-full w-full object-cover" />}
                 </button>
               ))}
             </div>
           )}
           {imageFullscreen && activeImage && (
             <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4" role="dialog" aria-modal="true" aria-label="Aperçu de la photo" onClick={() => setImageFullscreen(false)}>
-              <button type="button" onClick={() => setImageFullscreen(false)} className="absolute right-4 top-4 rounded-full bg-charcoal-800 p-3 text-white" aria-label="Fermer l’aperçu"><X className="h-5 w-5" /></button>
+              <button ref={fullscreenCloseRef} type="button" onClick={() => setImageFullscreen(false)} className="absolute right-4 top-4 rounded-full bg-charcoal-800 p-3 text-white" aria-label="Fermer l’aperçu"><X className="h-5 w-5" /></button>
               <img src={activeImage} alt={product.name} className="max-h-full max-w-full object-contain" onClick={(event) => event.stopPropagation()} />
             </div>
           )}
@@ -367,7 +404,7 @@ export default function ProductDetailPage() {
 
         <section className="product-detail-info product-info space-y-6">
           <div className="product-info-heading">
-            <p className="catalog-eyebrow"><span /> PIÈCE DU STUDIO · LUNDER 3D</p>
+            <p className="catalog-eyebrow"><span /> PIÈCE DU STUDIO · PRINTESSA · 3D</p>
             {product.category && (
               <span className="text-xs font-medium tracking-wide text-brand-red uppercase">
                 {product.category.name}
@@ -401,7 +438,7 @@ export default function ProductDetailPage() {
                 <h3 className="mb-2 text-sm font-semibold text-offwhite">
                   {optionIndex + 1}. {option.name}
                 </h3>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2" role="group" aria-label={`Choisir ${option.name}`}>
                   {availableValues.map((value) => (
                     <button
                       key={value.id}
@@ -414,7 +451,7 @@ export default function ProductDetailPage() {
                           : 'border-charcoal-400/20 text-charcoal-300 hover:border-charcoal-300'
                       }`}
                     >
-                      {value.image_url && <img src={value.image_url} alt="" className="mb-1 h-10 w-10 rounded-md object-cover" />}
+                      {value.image_url && <img src={value.image_url} alt="" onError={(event) => { event.currentTarget.hidden = true }} className="mb-1 h-10 w-10 rounded-md object-cover" />}
                       {value.value}
                     </button>
                   ))}
@@ -433,6 +470,7 @@ export default function ProductDetailPage() {
                 {product.available_colors.map((color) => (
                   <button type="button"
                     key={color}
+                    aria-pressed={selectedColor === color}
                     onClick={() => setSelectedColor(color)}
                     className={`rounded-lg border px-4 py-2 text-sm font-medium transition-all ${
                       selectedColor === color

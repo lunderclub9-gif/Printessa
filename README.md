@@ -325,9 +325,10 @@ pas supprimables par cette action.
   Storage API calls. The live bucket contains 10 unreferenced objects older than seven days; they
   were not deleted. Server-verifiable upload sessions, abuse controls and a cleanup grace period
   are required before launch.
-- The public storefront still inherits LUNDER name, copy and printer branding in several
-  components and SEO templates; replace these with the client's approved Printessa brand assets
-  and business content before delivery.
+- As of 2026-11-29, the first Printessa identity pass has replaced confirmed customer-facing
+  LUNDER copy and SEO defaults across the storefront. The official logo / brand asset and a final
+  full-site content review remain delivery tasks; historical migration names and the separate
+  LUNDER production-database security warnings below are intentionally retained.
 - No license file is present; redistribution rights are unresolved.
 
 ## Migrations de fabrication sur mesure (008–012)

@@ -298,13 +298,13 @@ export default function CheckoutPage() {
         </div>
       )}
       {error && (
-        <div className="mb-6 flex items-start gap-2 rounded-lg border border-brand-red/30 bg-brand-red/10 px-4 py-3 text-sm text-brand-red-light">
+        <div role="alert" aria-live="assertive" className="mb-6 flex items-start gap-2 rounded-lg border border-brand-red/30 bg-brand-red/10 px-4 py-3 text-sm text-brand-red-light">
           <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-3">
+      <form onSubmit={handleSubmit} aria-busy={submitting} className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <div className="admin-card">
             <h2 className="mb-4 text-lg font-semibold text-offwhite">Vos coordonnées</h2>
@@ -385,7 +385,7 @@ export default function CheckoutPage() {
               </label>
             </div>
 
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Mode de livraison">
               {(['domicile', 'stopdesk'] as Method[]).map((option) => (
                 <button
                   key={option}
@@ -445,9 +445,9 @@ export default function CheckoutPage() {
               </label>
             )}
 
-            <div className="mt-4 rounded-lg border border-charcoal-400/15 bg-charcoal-900/60 px-4 py-3 text-sm">
+            <div className="mt-4 rounded-lg border border-charcoal-400/15 bg-charcoal-900/60 px-4 py-3 text-sm" aria-live="polite" aria-busy={quoteLoading}>
               {quoteLoading ? (
-                <p className="text-charcoal-400">Calcul des frais de livraison…</p>
+                <p role="status" className="text-charcoal-400">Calcul des frais de livraison…</p>
               ) : quoteError ? (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-brand-red-light">{quoteError}</p>
@@ -537,8 +537,8 @@ export default function CheckoutPage() {
               Montants indicatifs : le total définitif est recalculé par la boutique au moment de
               l'enregistrement.
             </p>
-            <button type="submit" disabled={submitting || !quote} className="btn-primary mt-4 w-full">
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Confirmer la commande'}
+            <button type="submit" disabled={submitting || !quote} aria-busy={submitting} className="btn-primary mt-4 w-full">
+              {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Enregistrement…</> : 'Confirmer la commande'}
             </button>
           </div>
         </div>

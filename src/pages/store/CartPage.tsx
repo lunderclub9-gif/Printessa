@@ -8,7 +8,7 @@ export default function CartPage() {
   const { items, subtotal, setQuantity, remove } = useCart()
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="cart-page mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
       <h1 className="mb-6 text-3xl font-bold text-offwhite">Mon panier</h1>
 
       {items.length === 0 ? (
@@ -30,7 +30,7 @@ export default function CartPage() {
           )}
           <div className="space-y-3">
             {items.map((line) => (
-              <div key={line.key} className="card flex gap-4 p-4">
+              <div key={line.key} className="cart-line card flex gap-4 p-4">
                 <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-charcoal-800">
                   {line.imageUrl ? (
                     <img

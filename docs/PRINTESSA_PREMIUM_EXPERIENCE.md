@@ -223,7 +223,7 @@ The redesign is ready for production review only when all required phases are co
 - Full GitHub Actions validation passed for this change in CI run `46211496041`.
 
 ### 2026-11-29 — studio story and resilient product media
-- Reworked the About / Informations page into a Printessa studio introduction with a responsive typographic hero, a CSS-built layered object visual, three concise stages (intention, conception, fabrication), and a direct jump to the real configured contact details. Expanded the page to a wider editorial canvas on desktop while retaining stacked mobile layouts.
+- Reworked the About / Informations page into a Printessa studio introduction with a responsive typographic hero, a CSS-built layered object visual, three concise stages (intention, conception, fabrication), and a direct jump to the real configured contact details. Expanded the page to a wider editorial canvas on desktop while retaining stacked mobile layouts; added a slow CSS-only floating movement to the studio object, disabled under reduced-motion preferences.
 - Added canonical SEO metadata using the actual `/boutique/informations` route; contact details, social links and policy text continue to come from public store settings.
 - Added a product-card image error fallback so failed or stale media URLs render the existing designed placeholder rather than a broken-image icon; category loading now announces its state to assistive technology. Empty category pages now offer a contextual path into the existing custom-creation flow, and category headers have a restrained studio-detail treatment.
 - No new dependencies, external assets, Supabase schema, product data, pricing or checkout behavior changed.

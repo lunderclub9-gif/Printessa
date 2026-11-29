@@ -96,7 +96,7 @@ export default function OrderConfirmationPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+    <div className="order-confirmation-page mx-auto max-w-3xl px-4 py-10 sm:px-6">
 
       <div className="customer-order-ticket mb-6 rounded-xl border border-charcoal-400/20 bg-white p-5 text-slate-900 shadow-sm">
         <div className="text-center">
@@ -119,7 +119,7 @@ export default function OrderConfirmationPage() {
         </div>
       </div>
 
-      <div className="mb-6 flex items-start gap-3">
+      <div className="order-confirmation-message mb-6 flex items-start gap-3">
         <CheckCircle2 className="mt-0.5 h-6 w-6 flex-shrink-0 text-green-500" />
         <div>
           <h1 className="text-2xl font-bold text-offwhite">Merci, votre commande est enregistrée.</h1>
@@ -133,7 +133,7 @@ export default function OrderConfirmationPage() {
         </div>
       </div>
 
-      <div className="space-y-4">
+      <div className="order-confirmation-details space-y-4">
         <div className="admin-card">
           <h2 className="mb-3 text-lg font-semibold text-offwhite">Articles</h2>
           <ul className="space-y-2 text-sm">

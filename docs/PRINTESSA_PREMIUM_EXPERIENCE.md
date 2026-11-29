@@ -198,7 +198,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [ ] Review bundle size, image loading, layout shift and 3D loading.
 - [ ] Check keyboard-only navigation, reduced motion, contrast and responsive widths.
 - [ ] Perform regression review of admin and protected business workflows.
-- [!] GitHub Actions validation passed on the latest application-code head. Vercel preview fails; latest deployment `dpl_536yMq7zN3JFLqsuXQfw7Xid8Edz` cannot be inspected through the currently linked Vercel project scope.
+- [!] GitHub Actions validation passed on the latest application-code head. Vercel preview fails; latest deployment `dpl_6sFf9ubo9vvcR8dMe1xfvuLMT8m1` cannot be inspected through the currently linked Vercel project scope.
 - [ ] Prepare a PR with a clear summary, screenshots if available, test evidence and known limitations.
 
 ## 8. Definition of done
@@ -279,8 +279,8 @@ The redesign is ready for production review only when all required phases are co
 
 - Draft PR: [#8 — Printessa premium cinematic storefront experience](https://github.com/lunderclub9-gif/Printessa/pull/8).
 - The first PR commit passed GitHub Actions: migration filename validation, npm audit security gate, ESLint, TypeScript typecheck, unit tests and production build.
-- GitHub Actions passed on multiple recent application-code heads, including the checkout/footer batch `fceb32a83f197324eb80a7eb52e6d251e04591f3`. The newest custom-request styling head `af7fc1e08bf6d0dd696adf62d59b52e6e233a397` passed the full validation workflow; subsequent commits only update this living documentation.
-- Vercel reports a failed preview on the latest application-code batch. Its status provides `npx vercel inspect dpl_536yMq7zN3JFLqsuXQfw7Xid8Edz --logs`, but the connected Vercel integration returns `not_found` for that deployment and lists no Printessa project in its visible team scope. Build logs and settings remain inaccessible; no settings or environment variables were changed.
+- GitHub Actions passed on multiple recent application-code heads, including the checkout/footer batch `fceb32a83f197324eb80a7eb52e6d251e04591f3`. The custom-request styling head `af7fc1e08bf6d0dd696adf62d59b52e6e233a397` passed the full validation workflow. Homepage editorial refinement is the current code head `eb90d0156a023e28461bc92200d22e774a57a59e` and its validation is running; subsequent commits only update this living documentation.
+- Vercel reports a failed preview on the latest application-code batch. Its status provides `npx vercel inspect dpl_6sFf9ubo9vvcR8dMe1xfvuLMT8m1 --logs`, but the connected Vercel integration returns `not_found` for that deployment and lists no Printessa project in its visible team scope. Build logs and settings remain inaccessible; no settings or environment variables were changed.
 - Production `main` remains unchanged.
 
 ## 11. Handoff / how to continue in a new conversation

@@ -153,6 +153,7 @@ export default function StoreLayout() {
               className="btn-ghost hidden md:inline-flex"
               aria-label="Rechercher"
               aria-expanded={searchOpen}
+              aria-controls="store-desktop-search"
               type="button"
               onClick={() => setSearchOpen((open) => !open)}
             >
@@ -161,7 +162,9 @@ export default function StoreLayout() {
             <button
               className="md:hidden"
               onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label="Menu"
+              aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="store-mobile-navigation"
               type="button"
             >
               {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -170,7 +173,7 @@ export default function StoreLayout() {
         </div>
 
         {searchOpen && (
-          <form onSubmit={submitSearch} className="hidden border-t border-charcoal-400/10 px-4 py-3 md:block" role="search">
+          <form id="store-desktop-search" onSubmit={submitSearch} className="hidden border-t border-charcoal-400/10 px-4 py-3 md:block" role="search">
             <div className="relative mx-auto max-w-3xl">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-charcoal-400" />
               <input
@@ -187,7 +190,7 @@ export default function StoreLayout() {
         )}
 
         {mobileOpen && (
-          <nav className="border-t border-charcoal-400/10 bg-charcoal-900 px-4 py-3 md:hidden">
+          <nav id="store-mobile-navigation" className="border-t border-charcoal-400/10 bg-charcoal-900 px-4 py-3 md:hidden">
             <form onSubmit={submitSearch} className="mb-2" role="search">
               <input
                 type="search"

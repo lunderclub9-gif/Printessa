@@ -54,7 +54,7 @@ export default function ProductCard({ product, imageUrl }: Props) {
         <div className="flex min-h-4 items-center justify-between gap-2">
           {product.category ? (
             <span className="product-card__category">{product.category.name}</span>
-          ) : <span className="product-card__category">LUNDER STUDIO</span>}
+          ) : <span className="product-card__category">PRINTESSA</span>}
         </div>
         <h3 className="product-card__title">{product.name}</h3>
         <div className="product-card__footer">

@@ -1,0 +1,239 @@
+# Printessa — Premium Cinematic Experience
+> Living product, design and engineering brief. This document is the source of truth for the redesign work and must be updated in every implementation batch.
+
+**Project:** Printessa — Algeria-focused 3D-printing storefront  
+**Repository:** `lunderclub9-gif/Printessa`  
+**Baseline:** `main` at `1116dad88204258bbcdb50eebaadd28e34a9e93b`  
+**Working branch:** `feat/printessa-premium-cinematic-v3`  
+**Status:** In progress — planning baseline recorded; implementation and validation pending  
+**Last updated:** 2026-11-29
+
+---
+
+## 1. Vision
+
+Build a distinctive, premium 3D-printing brand experience that feels like entering a contemporary design studio: cinematic first impression, editorial product presentation, tactile interactions, and an effortless path from discovery to COD order or custom-manufacturing request.
+
+The target is not visual effects for their own sake. Every visual decision must improve product understanding, trust, navigation, or conversion. The result must remain fast on ordinary phones and modest connections, accessible, maintainable, and compatible with the existing Supabase-backed store and owner workspace.
+
+### Experience principles
+
+1. **Premium, not noisy:** confident typography, strong composition, deliberate whitespace, controlled contrast and a restrained accent.
+2. **Cinematic, not heavy:** motion is purposeful and short; no autoplay video background, no mandatory WebGL scene, and no large animation framework.
+3. **Products are the heroes:** use real product media from the catalog; never invent stock, prices, options, reviews or availability.
+4. **Commerce stays clear:** prices in DZD, COD clarity, delivery context, variant availability and next steps remain obvious.
+5. **Mobile is first-class:** touch targets, responsive imagery, readable text and checkout usability are release requirements.
+6. **Accessible by default:** keyboard access, visible focus, semantic controls, contrast and `prefers-reduced-motion`.
+7. **Existing data wins:** preserve Supabase contracts, owner permissions, order flows, inventory logic, custom-request workflow and SEO behavior.
+
+## 2. Visual direction
+
+### Chosen art direction: Hybrid Premium Cinematic
+
+Combine:
+- **Luxury editorial:** gallery-like layouts, disciplined typography, asymmetrical but readable compositions.
+- **Cinematic studio:** deep charcoal environments, controlled lighting, soft gradients, fine grain and depth.
+- **3D craft language:** material, layer, precision, geometry, process and making.
+- **Modern commerce:** clear product cards, strong prices, visible options, accessible actions and simple checkout.
+
+### Identity foundations
+
+- Primary environment: deep charcoal / near-black.
+- Accent: rich Printessa red / cherry red, used with restraint.
+- Text: warm ivory / off-white with muted neutral secondary text.
+- Surfaces: layered charcoal panels, subtle borders and soft studio highlights.
+- Avoid: generic neon cyberpunk, excessive glassmorphism, overuse of red, random gradients, noisy card borders and decorative UI that competes with products.
+
+**Brand integrity:** Printessa must be the customer-facing identity. Audit visible storefront copy, page titles, metadata, alt text, favicon references and leftover LUNDER naming. Do not blindly replace historical database identifiers, migration names, internal audit records or compatibility strings. Dynamic owner-configured branding must remain authoritative wherever the app already supports it.
+
+## 3. Signature experience
+
+### 3.1 Home / first impression
+- Rebuild the opening composition as a premium studio introduction with a clear brand promise and two functional paths: explore the collection and request a custom creation.
+- Make the hero object feel crafted and dimensional. Prefer optimized real catalog media or a lightweight CSS/SVG composition over heavy runtime 3D.
+- Add restrained depth, ambient light, a technical coordinate/detail layer and a clear scroll cue.
+- Remove all LUNDER-facing copy from customer-visible sections.
+- Use a strong manifesto, short proof points, collection preview, custom-work invitation and a deliberate closing CTA.
+- Keep all existing routes and product queries intact.
+
+### 3.2 Header and navigation
+- Make the brand mark, navigation, search and cart feel like one coherent studio instrument.
+- Provide clear active, hover, focus and mobile menu states.
+- Ensure the mobile menu closes after navigation and remains keyboard accessible.
+- Keep search and cart actions fully functional; do not replace working controls with decorative mockups.
+
+### 3.3 Collection and category discovery
+- Treat the catalog like a curated design gallery, not a generic product grid.
+- Improve hierarchy for category, product name, price, availability and quick action.
+- Use consistent image aspect ratios and stable card heights without cropping important product details.
+- Add thoughtful hover/touch feedback, but never hide essential information behind hover.
+- Keep filters, search, sorting, pagination and category routing working as implemented.
+
+### 3.4 Product detail
+- Make product imagery the dominant visual element with a clear gallery and thumbnails.
+- Keep the existing photo / 3D viewer switch and make the 3D viewer loading state explicit.
+- Present price, stock / made-to-order state, option selection, quantity and add-to-cart action in a strong purchase panel.
+- Make unavailable option combinations visibly unavailable and selected options unmistakable.
+- Display dimensions, material and specifications only when actual product data exists.
+- Preserve variant image behavior, cart snapshots and server-authoritative pricing.
+
+### 3.5 Cart and checkout
+- Reduce friction and make the order summary, quantity controls, delivery details and final action obvious.
+- Make COD and DZD explicit where appropriate.
+- Keep wilaya / commune selection, delivery rates, validation, idempotency and server-side checks unchanged.
+- Improve loading, error, retry, empty and success states.
+- Never promise a delivery fee or delivery date that the system has not confirmed.
+
+### 3.6 Custom manufacturing journey
+- Present the custom request as a guided studio brief: what the customer wants, dimensions/options, reference uploads, contact and submission summary.
+- Explain accepted file types and upload limits from the real implementation.
+- Keep uploaded 3D files as references; do not claim automatic geometry inspection or instant quote generation.
+- Preserve the current owner quote / approval / status workflow and customer tracking route.
+
+### 3.7 Trust, footer and supporting pages
+- Make contact, delivery, COD, policy and store information discoverable.
+- Ensure order confirmation and tracking remain calm, clear and consistent with the storefront.
+- Use real contact and policy settings; do not invent claims, testimonials or guarantees.
+
+## 4. Motion and interaction system
+
+Motion should communicate hierarchy and feedback, not demand attention.
+
+- Hero: slow ambient movement and one clear entrance sequence.
+- Scroll: short reveal transitions with conservative distance and opacity.
+- Cards: subtle image scale / elevation and clear focus styles.
+- Buttons: quick tactile hover / pressed feedback.
+- Navigation: compact state transitions.
+- 3D: load only when the customer opens the viewer or when the existing page behavior requires it.
+- Respect `prefers-reduced-motion: reduce`; disable nonessential motion and preserve content visibility.
+- Avoid scroll hijacking, cursor trails, parallax that harms mobile, continuous expensive filters, and animation loops that consume battery.
+
+## 5. Performance and technical guardrails
+
+- Keep React + Vite + TypeScript + Supabase architecture.
+- Do not add paid services, mandatory external APIs, AI features, or large UI/animation dependencies for this redesign.
+- Prefer existing dependencies, CSS, SVG and existing product media.
+- Lazy-load below-the-fold images and heavy 3D viewer resources where compatible with current behavior.
+- Use explicit image dimensions/aspect ratios to reduce layout shift.
+- Avoid unnecessary rerenders, event listeners and scroll handlers; clean up observers/listeners.
+- Keep bundle growth under review; explain any new dependency before adding it.
+- Maintain semantic HTML, alt text, labels, focus states and responsive behavior.
+
+## 6. Protected business logic and data boundaries
+
+The redesign is primarily a presentation and customer-experience project. The following are protected unless a separately reviewed bug fix is required:
+
+- Supabase schema, migrations, RLS policies, RPCs, grants and storage policies.
+- Authentication and owner-only admin access.
+- Product publishing, pricing, variants, stock and made-to-order logic.
+- Cart persistence and option snapshots.
+- Checkout validation, order creation, duplicate-submit protection and delivery pricing.
+- Order status transitions, delivery records, cancellation and history.
+- Custom request uploads, quotes, approvals, status and deletion safeguards.
+- Admin cost calculations, manufacturing pricing and operational records.
+- SEO generation, canonical URLs, sitemap and structured data.
+
+No migration should be added merely to support a visual effect. No production database mutation should be performed as part of the visual redesign.
+
+## 7. Delivery plan and live checklist
+
+Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and verified · `[!]` blocked / needs decision.
+
+### Phase 0 — baseline, architecture and safeguards
+- [x] Inspect repository identity, default branch, current main SHA and available branches.
+- [x] Create isolated working branch from current main.
+- [x] Review existing product-improvement roadmap and identify protected behavior.
+- [ ] Audit existing cinematic branch and decide whether any safe, non-conflicting work should be ported.
+- [ ] Record baseline build, lint, typecheck and test results.
+- [ ] Map storefront routes, components, styles, design tokens and existing responsive behavior.
+- [ ] Record remaining LUNDER-facing references and determine whether each is user-visible or historical/internal.
+
+### Phase 1 — identity and global design system
+- [ ] Establish Printessa design tokens for color, typography, spacing, borders, shadows, radii and motion.
+- [ ] Consolidate repeated storefront styles where safe; avoid a risky full CSS rewrite.
+- [ ] Polish header, brand mark, search, cart, mobile navigation and footer.
+- [ ] Replace confirmed customer-visible legacy LUNDER copy with Printessa wording.
+- [ ] Verify dynamic branding settings are still respected.
+- [ ] Check contrast, keyboard focus, reduced motion and small screens.
+
+### Phase 2 — cinematic homepage
+- [ ] Create a distinctive hero composition and concise French customer-facing message.
+- [ ] Make both primary journeys obvious and functional.
+- [ ] Upgrade manifesto, principles, capability panels and collection presentation.
+- [ ] Add refined section rhythm, reveal behavior and visual transitions.
+- [ ] Use real data/media only; preserve product loading, error and retry states.
+- [ ] Validate mobile hero layout and first-screen performance.
+
+### Phase 3 — catalog and category experience
+- [ ] Refine product card hierarchy and imagery.
+- [ ] Refine catalog grid, category header, filters, sorting and search states.
+- [ ] Confirm stock, variants, made-to-order and prices remain accurate.
+- [ ] Test empty, loading, error and narrow-screen layouts.
+
+### Phase 4 — product detail and 3D interaction
+- [ ] Refine gallery, thumbnails and photo / 3D mode selector.
+- [ ] Improve 3D viewer loading, failure and fallback behavior.
+- [ ] Refine option / variant selection, availability and price display.
+- [ ] Improve purchase panel and specifications.
+- [ ] Verify add-to-cart snapshots and all variant edge cases.
+
+### Phase 5 — cart, checkout and order lifecycle
+- [ ] Refine cart layout and quantity / removal feedback.
+- [ ] Refine checkout form hierarchy, delivery selection and validation messages.
+- [ ] Improve confirmation and order tracking presentation.
+- [ ] Verify COD, DZD, delivery rates, server pricing and duplicate-submit protection.
+- [ ] Test mobile checkout end-to-end where test credentials/environment allow.
+
+### Phase 6 — custom manufacturing
+- [ ] Refine custom-request brief and step hierarchy.
+- [ ] Improve upload guidance, progress, limits and summary.
+- [ ] Refine customer status and quote presentation.
+- [ ] Verify existing admin quote, approval and status workflows are unchanged.
+- [ ] Do not add automatic 3D geometry analysis or fabricated instant pricing.
+
+### Phase 7 — quality, SEO and production readiness
+- [ ] Audit all customer-facing Printessa naming, metadata and social preview content.
+- [ ] Validate generated SEO output, canonical URLs, sitemap and structured data.
+- [ ] Run tests, lint, typecheck and production build.
+- [ ] Review bundle size, image loading, layout shift and 3D loading.
+- [ ] Check keyboard-only navigation, reduced motion, contrast and responsive widths.
+- [ ] Perform regression review of admin and protected business workflows.
+- [ ] Inspect CI result and Vercel deployment result; distinguish CI success from live-site verification.
+- [ ] Prepare a PR with a clear summary, screenshots if available, test evidence and known limitations.
+
+## 8. Definition of done
+
+A phase is not complete just because the code was committed. Mark it `[x]` only when:
+1. Its acceptance criteria are implemented.
+2. Existing route and data behavior remains intact.
+3. Loading, empty, error and retry states are considered.
+4. Desktop and mobile layouts are checked.
+5. Keyboard focus and reduced-motion behavior are checked.
+6. Relevant tests and static checks pass.
+7. Any limitation or unverified behavior is written here.
+
+The redesign is ready for production review only when all required phases are complete, CI passes, the PR diff is reviewed, and a human can verify the deployment. Do not merge to `main` without explicit owner approval.
+
+## 9. Change log
+
+### 2026-11-29 — project kickoff
+- Confirmed current default branch: `main`.
+- Recorded baseline commit: `1116dad88204258bbcdb50eebaadd28e34a9e93b`.
+- Created isolated branch: `feat/printessa-premium-cinematic-v3`.
+- Inspected current homepage, storefront layout, product card, product detail, cart, checkout, custom request and stylesheet at a high level.
+- Confirmed an existing `feat/printessa-cinematic-experience-v2` branch is divergent from main (3 commits ahead, 2 behind); it will not be used as the base for this work.
+- Confirmed the repository already has an improvement roadmap; this document extends it with the agreed visual direction, protected boundaries, phase checklist and continuation protocol.
+- No application code, database schema, migration or production data changed in this kickoff step.
+
+## 10. Handoff / how to continue in a new conversation
+
+Read this file first, then inspect the current branch and latest commits before changing anything.
+
+1. Repository: `https://github.com/lunderclub9-gif/Printessa`
+2. Working branch: `feat/printessa-premium-cinematic-v3`
+3. Base branch: `main`
+4. Living plan: `docs/PRINTESSA_PREMIUM_EXPERIENCE.md`
+5. Start with the first unchecked task in the earliest incomplete phase.
+6. After each coherent batch: run the relevant checks, update this checklist and change log, commit the batch, and report the exact commit and test results.
+7. Never assume a task is complete because a previous chat said it was planned.
+8. Keep `main` untouched until the owner explicitly approves the reviewed PR.

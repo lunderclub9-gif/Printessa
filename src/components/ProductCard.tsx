@@ -55,7 +55,6 @@ export default function ProductCard({ product, imageUrl }: Props) {
           {product.category ? (
             <span className="product-card__category">{product.category.name}</span>
           ) : <span className="product-card__category">LUNDER STUDIO</span>}
-          {product.made_to_order && <span className="product-card__made-to-order">SUR COMMANDE</span>}
         </div>
         <h3 className="product-card__title">{product.name}</h3>
         <div className="product-card__footer">

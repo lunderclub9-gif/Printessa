@@ -216,6 +216,11 @@ The redesign is ready for production review only when all required phases are co
 
 ## 9. Change log
 
+### 2026-11-29 — navigation accessibility pass
+- Added explicit `aria-expanded` and `aria-controls` relationships for the mobile menu and desktop search disclosure.
+- Gave the mobile menu button state-aware French accessible labels and stable IDs to the controlled navigation/search regions.
+- Visual keyboard and screen-reader verification remains part of the release gate.
+
 ### 2026-11-29 — signature hero sculpture
 - Replaced the generic cube artwork with an original lightweight SVG sculpture shaped as a 3D-printed vessel, including layered contour lines, studio highlights, material shading and a restrained shadow.
 - Updated the hero figure labels to reinforce Printessa's design-studio identity.

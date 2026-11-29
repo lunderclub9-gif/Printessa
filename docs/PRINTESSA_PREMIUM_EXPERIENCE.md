@@ -220,6 +220,7 @@ The redesign is ready for production review only when all required phases are co
 - Made the existing 3D viewer fullscreen state a labelled modal dialog for assistive technology.
 - Locks background scrolling, moves focus to the fullscreen control, cycles keyboard focus between viewer controls, closes on Escape and restores focus when leaving fullscreen.
 - Keeps the lazy-loaded model-viewer import, 3D model loading and camera controls unchanged.
+- Full GitHub Actions validation passed for this change in CI run `46211496041`.
 
 ### 2026-11-29 — studio story and resilient product media
 - Reworked the About / Informations page into a Printessa studio introduction with a responsive typographic hero, a CSS-built layered object visual, three concise stages (intention, conception, fabrication), and a direct jump to the real configured contact details. Expanded the page to a wider editorial canvas on desktop while retaining stacked mobile layouts.

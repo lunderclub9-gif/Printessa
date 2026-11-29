@@ -5,6 +5,7 @@ import { useCart } from '@/lib/cart'
 import { supabase } from '@/lib/supabase'
 import { safeExternalUrl } from '@/lib/url'
 import { toMailtoHref, toTelHref, toWhatsAppHref } from '@/lib/contact'
+import StoreExperienceControls from '@/components/StoreExperienceControls'
 import { setPageSeo } from '@/lib/seo'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -107,6 +108,7 @@ export default function StoreLayout() {
 
   return (
     <div className="storefront min-h-screen bg-charcoal-900 text-offwhite">
+      <StoreExperienceControls />
       <header className="store-header sticky top-0 z-50 border-b border-charcoal-400/10 bg-charcoal-900/90 backdrop-blur-xl">
         <div className="store-header__inner mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/boutique" className="flex items-center gap-2.5" onClick={() => setMobileOpen(false)}>

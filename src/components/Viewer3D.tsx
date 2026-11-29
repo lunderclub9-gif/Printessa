@@ -151,7 +151,7 @@ export default function Viewer3D({ src, poster, alt }: Props) {
   return (
     <div
       ref={containerRef}
-      className={`relative overflow-hidden rounded-xl border border-charcoal-400/15 bg-charcoal-800 ${
+      className={`viewer-3d-stage relative overflow-hidden rounded-xl border border-charcoal-400/15 bg-charcoal-800 ${
         fullscreen ? 'fixed inset-0 z-50 flex items-center justify-center' : ''
       }`}
     >

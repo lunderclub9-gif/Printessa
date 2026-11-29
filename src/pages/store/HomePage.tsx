@@ -38,6 +38,13 @@ const principles = [
   },
 ]
 
+const creationJourney = [
+  { number: '01', eyebrow: 'LE POINT DE DÉPART', title: 'Une idée.', description: 'Un besoin, une envie, un croquis. Chaque création commence par une intention.', icon: Sparkles },
+  { number: '02', eyebrow: 'LA CONCEPTION', title: 'Une forme.', description: 'Nous donnons une direction à votre idée pour en faire un objet pensé avec soin.', icon: Layers3 },
+  { number: '03', eyebrow: 'À L’ATELIER', title: 'Des couches.', description: 'La matière prend forme progressivement, avec la précision de l’impression 3D.', icon: Cpu },
+  { number: '04', eyebrow: 'LE RÉSULTAT', title: 'Du réel.', description: 'Une création quitte l’écran pour trouver sa place dans votre quotidien.', icon: Package },
+]
+
 const capabilities = [
   {
     index: '01 / COLLECTION',
@@ -267,6 +274,41 @@ export default function HomePage() {
               </ScrollReveal>
             )
           })}
+        </div>
+      </section>
+
+      <section className="atelier-process" aria-labelledby="atelier-process-title">
+        <div className="atelier-process__topline">
+          <span className="section-eyebrow">DU PREMIER GESTE À LA PIÈCE FINALE</span>
+          <span className="atelier-process__edition">PRINTESSA / PROCESS 001</span>
+        </div>
+        <div className="atelier-process__heading">
+          <ScrollReveal>
+            <h2 id="atelier-process-title">L’idée devient<br /><em>matière.</em></h2>
+          </ScrollReveal>
+          <ScrollReveal delay={100}>
+            <p>Quatre temps. Une seule ambition : donner une présence réelle à ce que vous imaginez.</p>
+          </ScrollReveal>
+        </div>
+        <div className="atelier-process__steps">
+          {creationJourney.map((step, index) => {
+            const Icon = step.icon
+            return (
+              <ScrollReveal key={step.number} className="atelier-process__step" delay={index * 90}>
+                <div className="atelier-process__step-top">
+                  <span>{step.number}</span>
+                  <Icon size={21} strokeWidth={1.35} aria-hidden="true" />
+                </div>
+                <div className="atelier-process__step-rule" aria-hidden="true"><span /></div>
+                <p className="atelier-process__eyebrow">{step.eyebrow}</p>
+                <h3>{step.title}</h3>
+                <p className="atelier-process__description">{step.description}</p>
+              </ScrollReveal>
+            )
+          })}
+        </div>
+        <div className="atelier-process__signature">
+          <span>DESIGN</span><span aria-hidden="true">✳</span><span>PRECISION</span><span aria-hidden="true">✳</span><span>REALITY</span>
         </div>
       </section>
 

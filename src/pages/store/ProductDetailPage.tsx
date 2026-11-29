@@ -296,14 +296,14 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="product-detail-shell mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Link to="/boutique/produits" className="btn-ghost mb-6">
         <ArrowLeft className="h-4 w-4" />
         Retour
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <div className="space-y-4">
+        <div className="product-detail-gallery space-y-4">
           {product.model_url && images.length > 0 && (
             <div className="flex gap-2 rounded-xl border border-charcoal-400/15 bg-charcoal-800/60 p-1" role="group" aria-label="Mode d’affichage du produit">
               <button type="button" onClick={() => setMediaMode('photos')} aria-pressed={mediaMode === 'photos'} className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${mediaMode === 'photos' ? 'bg-brand-red text-white' : 'text-charcoal-300 hover:text-white'}`}>
@@ -365,7 +365,7 @@ export default function ProductDetailPage() {
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="product-detail-info space-y-6">
           <div>
             {product.category && (
               <span className="text-xs font-medium tracking-wide text-brand-red uppercase">

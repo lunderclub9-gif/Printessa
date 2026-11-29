@@ -198,7 +198,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [ ] Review bundle size, image loading, layout shift and 3D loading.
 - [ ] Check keyboard-only navigation, reduced motion, contrast and responsive widths.
 - [ ] Perform regression review of admin and protected business workflows.
-- [ ] Inspect CI result and Vercel deployment result; distinguish CI success from live-site verification.
+- [!] GitHub Actions CI passes on the current application-code head; Vercel preview deployment fails and its logs are not accessible through the currently linked Vercel project scope.
 - [ ] Prepare a PR with a clear summary, screenshots if available, test evidence and known limitations.
 
 ## 8. Definition of done
@@ -215,6 +215,11 @@ A phase is not complete just because the code was committed. Mark it `[x]` only 
 The redesign is ready for production review only when all required phases are complete, CI passes, the PR diff is reviewed, and a human can verify the deployment. Do not merge to `main` without explicit owner approval.
 
 ## 9. Change log
+
+### 2026-11-29 — CI and preview deployment review
+- GitHub Actions passed for the application-code head `0a615460ebc27a2a3f4081550f16776a41ce5aa8`: migration filename validation, dependency audit gate, lint, typecheck, unit tests and production build.
+- Vercel's GitHub deployment status reported `failure` for that head. The connected Vercel integration could not resolve the deployment ID or list the Printessa project in team `ideal-7628`; logs remain inaccessible. No Vercel project settings or environment variables were changed.
+- Preview build diagnosis is blocked until the project is visible to the connected Vercel account or its build log is supplied.
 
 ### 2026-11-29 — repository handoff documentation
 - Updated the README's stale storefront-branding audit note to reflect the first Printessa identity pass while retaining historical migration identifiers and the important warning about the separate LUNDER production database.
@@ -249,8 +254,8 @@ The redesign is ready for production review only when all required phases are co
 
 - Draft PR: [#8 — Printessa premium cinematic storefront experience](https://github.com/lunderclub9-gif/Printessa/pull/8).
 - The first PR commit passed GitHub Actions: migration filename validation, npm audit security gate, ESLint, TypeScript typecheck, unit tests and production build.
-- A subsequent custom hero SVG commit was added after that successful run; CI must be checked again against the newest head before considering this batch validated.
-- Vercel's GitHub status for the first PR head reported a failed preview deployment. The available Vercel connector did not resolve the Printessa project/deployment under the linked team scope, so build logs could not be retrieved through the connected account. This is unresolved and must not be represented as a successful preview deployment.
+- GitHub Actions CI also passed on the application-code head `0a615460ebc27a2a3f4081550f16776a41ce5aa8`, including migration filename validation, zero-advisory npm audit gate, ESLint, TypeScript typecheck, unit tests and production build. Later commits only adjust documentation.
+- Vercel's GitHub status for the latest application-code head reports a failed preview deployment. The connected Vercel tools return `not_found` for the deployment and list no Printessa project under the visible team scope, so the actual build logs and project settings cannot be inspected from this connection. This remains blocked pending matching Vercel access or the deployment build log; do not guess at a fix or represent the preview as successful.
 - Production `main` remains unchanged.
 
 ## 11. Handoff / how to continue in a new conversation

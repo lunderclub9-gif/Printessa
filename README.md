@@ -159,12 +159,14 @@ secrets in that provider's secret store.
 ## Migrations — apply in timestamp order
 
 Supabase applies migration files by their leading timestamp, not by the human-readable
-sequence number in the filename. The numeric labels **015 and 016 are out of order** relative
-to their timestamps. In addition, migrations **014 and 016 share the exact same leading timestamp
-`20261122120000`**, which creates a duplicate migration version and blocks a normal CLI migration
-run. Keep all 20 historical files unchanged per the maintenance decision. Six forward migrations (021–026) are draft-only and have not been applied. Do not apply this chain,
-rename, squash or mark versions as applied until the collision and live production history are
-reconciled on an isolated database.
+sequence number in the filename. The repository currently contains 26 migration files with unique
+14-digit timestamps in chronological filename order. The historical filename collision was fixed
+by renaming migration 016 to `20261122124500_016_flexible_custom_requests.sql`; its SQL body was
+not changed. CI now fails if a migration filename is malformed, contains an invalid UTC timestamp, or duplicates another version. Supabase applies the files in timestamp order.
+Migrations 001–020 are retained as historical files; migrations 021–026 are forward hardening
+changes. The target database's migration history and live schema remain unverified for Printessa.
+Do not apply, rename, squash or mark versions as applied on an existing database until its history
+and schema have been reconciled on an isolated database.
 
 | Timestamp order | File | Purpose |
 |---:|---|---|
@@ -182,8 +184,8 @@ reconciled on an isolated database.
 | 12 | `20261113180000_012_owner_approval_and_safe_request_deletion.sql` | Owner approval and guarded request deletion |
 | 13 | `20261114224500_013_owner_notifications.sql` | Owner notifications |
 | 14 | `20261122120000_014_product_seo_keywords.sql` | Product SEO keywords |
-| 15 | `20261122120000_016_flexible_custom_requests.sql` | Flexible custom-request intake |
-| 16 | `20261122123000_015_category_seo_metadata.sql` | Category SEO metadata |
+| 15 | `20261122123000_015_category_seo_metadata.sql` | Category SEO metadata |
+| 16 | `20261122124500_016_flexible_custom_requests.sql` | Flexible custom-request intake |
 | 17 | `20261122130000_017_order_level_manufacturing_pricing.sql` | Order-level manufacturing pricing and public quote breakdown |
 | 18 | `20261126150000_018_product_variant_images.sql` | Optional image per product variant |
 | 19 | `20261127143000_019_order_variant_option_snapshot.sql` | Snapshot selected variant options on order items |

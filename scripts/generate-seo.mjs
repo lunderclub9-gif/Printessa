@@ -4,6 +4,7 @@ import path from 'node:path'
 const supabaseUrl = process.env.VITE_SUPABASE_URL?.replace(/\/$/, '')
 const anonKey = process.env.VITE_SUPABASE_ANON_KEY
 const configuredSiteUrl = process.env.VITE_SITE_URL?.trim()
+const PAGE_SIZE = 1000
 
 if (!supabaseUrl || !anonKey) {
   const message = '[SEO] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY manquants : le storefront ne peut pas fonctionner sans sa configuration Supabase.'
@@ -14,10 +15,41 @@ if (!supabaseUrl || !anonKey) {
 
 const headers = { apikey: anonKey, Authorization: `Bearer ${anonKey}` }
 async function fetchRows(table, query) {
-  const response = await fetch(`${supabaseUrl}/rest/v1/${table}?${query}`, { headers })
-  if (!response.ok) throw new Error(`[SEO] Supabase ${table}: HTTP ${response.status} ${await response.text()}`)
-  return response.json()
+  const rows = []
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const response = await fetch(`${supabaseUrl}/rest/v1/${table}?${query}`, {
+      headers: { ...headers, 'Range-Unit': 'items', Range: `${offset}-${offset + PAGE_SIZE - 1}` },
+    })
+    if (!response.ok) {
+      const body = await response.text()
+      let details = {}
+      try { details = JSON.parse(body) } catch { /* keep the raw response for diagnostics */ }
+      const error = new Error(`[SEO] Supabase ${table}: HTTP ${response.status} ${body}`)
+      error.status = response.status
+      error.code = details.code
+      throw error
+    }
+    const page = await response.json()
+    if (!Array.isArray(page)) throw new Error(`[SEO] Supabase ${table}: réponse inattendue (un tableau était attendu).`)
+    rows.push(...page)
+    if (page.length < PAGE_SIZE) return rows
+  }
 }
+
+async function fetchOptionalSeoRows(table, query, label, missingColumns) {
+  try {
+    return await fetchRows(table, query)
+  } catch (error) {
+    const missingColumn = error.code === '42703'
+      || error.code === 'PGRST204'
+      || (error.status === 400 && /column .* does not exist|could not find .*column/i.test(error.message))
+    const namesExpected = missingColumns.some((column) => error.message.includes(column))
+    if (!missingColumn || !namesExpected) throw error
+    console.warn(`[SEO] ${label} indisponible : appliquez la migration correspondante.`)
+    return []
+  }
+}
+
 const settings = await fetchRows('store_settings', 'select=key,value&key=in.(seo_title,seo_description,seo_keywords,seo_site_url)')
 const settingsMap = Object.fromEntries(settings.map((row) => [row.key, row.value ?? '']))
 const siteUrl = (configuredSiteUrl || settingsMap.seo_site_url || '').replace(/\/$/, '')
@@ -42,18 +74,16 @@ if (!validSiteUrl) {
   process.exit(0)
 }
 
-const [products, categories] = await Promise.all([
-  fetchRows('products', 'select=id,name,slug,sku,description,price_dzd,stock_quantity,made_to_order,status,seo_title,seo_description,updated_at,category_id&status=eq.published&order=updated_at.desc&limit=1000'),
-  fetchRows('categories', 'select=id,name,slug,description&is_active=eq.true&limit=1000'),
+const [products, categories, productKeywords, categorySeo] = await Promise.all([
+  fetchRows('products', 'select=id,name,slug,sku,description,price_dzd,stock_quantity,made_to_order,status,seo_title,seo_description,updated_at,category_id&status=eq.published&order=updated_at.desc'),
+  fetchRows('categories', 'select=id,name,slug,description&is_active=eq.true'),
+  fetchOptionalSeoRows('products', 'select=id,seo_keywords&status=eq.published', 'products.seo_keywords', ['seo_keywords']),
+  fetchOptionalSeoRows('categories', 'select=id,seo_title,seo_description,seo_keywords&is_active=eq.true', 'métadonnées SEO des catégories', ['seo_title', 'seo_description', 'seo_keywords']),
 ])
-let productKeywords = []
-let categorySeo = []
-try { productKeywords = await fetchRows('products', 'select=id,seo_keywords&status=eq.published&limit=1000') } catch { console.warn('[SEO] Colonne products.seo_keywords absente : appliquez la migration 014.') }
-try { categorySeo = await fetchRows('categories', 'select=id,seo_title,seo_description,seo_keywords&is_active=eq.true&limit=1000') } catch { console.warn('[SEO] Colonnes SEO des catégories absentes : appliquez la migration 015.') }
 const productKeywordsById = new Map(productKeywords.map((row) => [row.id, row.seo_keywords || []]))
 const categorySeoById = new Map(categorySeo.map((row) => [row.id, row]))
 const images = products.length
-  ? await fetchRows('product_images', `select=product_id,image_url,alt_text,is_primary&product_id=in.(${products.map((item) => item.id).join(',')})&limit=5000`)
+  ? await fetchRows('product_images', `select=product_id,image_url,alt_text,is_primary&product_id=in.(${products.map((item) => item.id).join(',')})`)
   : []
 const imageByProduct = new Map()
 for (const image of images) {

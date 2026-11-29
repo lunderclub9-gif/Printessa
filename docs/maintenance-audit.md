@@ -317,3 +317,18 @@ This consolidation is safe for this draft branch because these forward migration
 applied to any database; do not repeat this operation after deployment.
 
 - Additional orphan-object cleanup: migration 023 now drops `public.tracking_attempts`, the legacy rate-limit table created in migration 005. The final `track_order()` uses `tracking_rate_limits`; inspection of the full migration chain found no later references to `tracking_attempts`. This removes only ephemeral throttle counters, not orders or customer data.
+
+
+## Final audit remediation — 2026-11-28
+
+The follow-up maintenance branch `maintenance/final-audit-fixes` contains these source-only changes:
+
+- Consolidated the duplicate `react-router-dom` imports in `src/pages/admin/AdminLogin.tsx`.
+- Updated `scripts/generate-seo.mjs` to paginate Supabase REST reads in 1,000-row windows for products, categories, optional SEO fields and product images. This avoids silently omitting catalogue records beyond the API's default page size.
+- Optional SEO metadata now falls back only when the expected optional column is genuinely missing. Permission, network, server, and unrelated schema errors fail the build instead of being misreported as an unapplied SEO migration.
+- Added `scripts/check-migration-versions.mjs` and made CI fail on malformed migration filenames, duplicate 14-digit versions, or non-chronological filename order.
+- Corrected the README's migration section to describe the resolved migration 016 filename collision while retaining the separate target-database history reconciliation warning.
+
+No SQL migration, database, Storage object, production credential, or deployment was changed. LUNDER-derived public branding and order-number prefixes remain intentionally untouched until the client's approved Printessa identity and order prefix are confirmed. The apparently unused product-cost UI/helper files were not deleted because removing them could remove intended product functionality; that decision needs a product-level confirmation.
+
+CI validation for this branch is pending. Do not merge until the workflow passes lint, typecheck, unit tests, dependency audit, migration filename validation and production build.

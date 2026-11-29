@@ -198,7 +198,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [ ] Review bundle size, image loading, layout shift and 3D loading.
 - [ ] Check keyboard-only navigation, reduced motion, contrast and responsive widths.
 - [ ] Perform regression review of admin and protected business workflows.
-- [!] GitHub Actions CI passes on the current application-code head; Vercel preview deployment fails and its logs are not accessible through the currently linked Vercel project scope.
+- [!] GitHub Actions CI passed on the previous UI heads; latest custom-request styling validation is still running. Vercel preview deployment fails and its logs are not accessible through the currently linked Vercel project scope.
 - [ ] Prepare a PR with a clear summary, screenshots if available, test evidence and known limitations.
 
 ## 8. Definition of done
@@ -233,6 +233,9 @@ The redesign is ready for production review only when all required phases are co
 
 ### 2026-11-29 — repository handoff documentation
 - Updated the README's stale storefront-branding audit note to reflect the first Printessa identity pass while retaining historical migration identifiers and the important warning about the separate LUNDER production database.
+
+### 2026-11-29 — latest Vercel deployment recheck
+- Vercel again reported a failed preview deployment on the footer / checkout UI batch, and its status exposed a new deployment ID. The connected Vercel API returned 404 for that deployment as well. Project scope and logs remain inaccessible; no settings or environment variables were altered.
 
 ### 2026-11-29 — checkout, custom creation and footer experience
 - Added an editorial footer feature panel with the Printessa studio message and working links to the catalogue and custom creation route; existing dynamic contact and social destinations remain unchanged.

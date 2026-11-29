@@ -55,26 +55,26 @@ export default function StoreLayout() {
   useLayoutEffect(() => {
     const path = location.pathname
     const page = path === '/boutique'
-      ? { title: "LUNDER'S 3D STUDIO — Impression 3D en Algérie", description: "Design · Print · Create. Impression 3D et fabrication sur mesure en Algérie." }
+      ? { title: "PRINTESSA · STUDIO 3D — Impression 3D en Algérie", description: "Design · Print · Create. Impression 3D et fabrication sur mesure en Algérie." }
       : path === '/boutique/produits'
-        ? { title: "Boutique | LUNDER'S 3D STUDIO", description: "Découvrez notre catalogue de produits imprimés en 3D et de créations sur mesure en Algérie." }
+        ? { title: "Boutique | PRINTESSA · STUDIO 3D", description: "Découvrez notre catalogue de produits imprimés en 3D et de créations sur mesure en Algérie." }
         : path === '/boutique/panier'
-          ? { title: "Mon panier | LUNDER'S 3D STUDIO", description: "Consultez les articles sélectionnés avant de passer votre commande." }
+          ? { title: "Mon panier | PRINTESSA · STUDIO 3D", description: "Consultez les articles sélectionnés avant de passer votre commande." }
           : path === '/boutique/commande'
-            ? { title: "Commander | LUNDER'S 3D STUDIO", description: "Finalisez votre commande avec paiement à la livraison en Algérie." }
+            ? { title: "Commander | PRINTESSA · STUDIO 3D", description: "Finalisez votre commande avec paiement à la livraison en Algérie." }
             : path === '/boutique/sur-mesure'
-              ? { title: "Fabrication sur mesure | LUNDER'S 3D STUDIO", description: "Décrivez votre projet et demandez une fabrication 3D sur mesure en Algérie." }
+              ? { title: "Fabrication sur mesure | PRINTESSA · STUDIO 3D", description: "Décrivez votre projet et demandez une fabrication 3D sur mesure en Algérie." }
               : path === '/boutique/informations'
-                ? { title: "Informations et politiques | LUNDER'S 3D STUDIO", description: "Retrouvez les informations, conditions et politiques de la boutique." }
+                ? { title: "Informations et politiques | PRINTESSA · STUDIO 3D", description: "Retrouvez les informations, conditions et politiques de la boutique." }
                 : path.startsWith('/boutique/produits/')
-                  ? { title: "Produit | LUNDER'S 3D STUDIO", description: "Découvrez ce produit imprimé en 3D." }
+                  ? { title: "Produit | PRINTESSA · STUDIO 3D", description: "Découvrez ce produit imprimé en 3D." }
                   : path.startsWith('/boutique/categories/')
-                    ? { title: "Catégorie | LUNDER'S 3D STUDIO", description: "Découvrez les produits de cette catégorie." }
+                    ? { title: "Catégorie | PRINTESSA · STUDIO 3D", description: "Découvrez les produits de cette catégorie." }
                     : path.includes('/confirmation')
-                      ? { title: "Confirmation de commande | LUNDER'S 3D STUDIO", description: "Consultez le récapitulatif de votre commande." }
+                      ? { title: "Confirmation de commande | PRINTESSA · STUDIO 3D", description: "Consultez le récapitulatif de votre commande." }
                       : path.includes('/suivi')
-                        ? { title: "Suivi | LUNDER'S 3D STUDIO", description: "Consultez le suivi de votre commande ou de votre demande." }
-                        : { title: "LUNDER'S 3D STUDIO", description: "Impression 3D et fabrication sur mesure en Algérie." }
+                        ? { title: "Suivi | PRINTESSA · STUDIO 3D", description: "Consultez le suivi de votre commande ou de votre demande." }
+                        : { title: "PRINTESSA · STUDIO 3D", description: "Impression 3D et fabrication sur mesure en Algérie." }
 
     setPageSeo({
       title: page.title,
@@ -116,7 +116,7 @@ export default function StoreLayout() {
               <Printer className="h-5 w-5 text-white" />
             </div>
             <div className="hidden sm:block">
-              <div className="text-sm font-bold tracking-wide text-offwhite">LUNDER'S 3D STUDIO</div>
+              <div className="text-sm font-bold tracking-wide text-offwhite">PRINTESSA · STUDIO 3D</div>
               <div className="text-[10px] font-medium tracking-widest text-charcoal-300">DESIGN · PRINT · CREATE</div>
             </div>
           </Link>
@@ -242,7 +242,7 @@ export default function StoreLayout() {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-red">
                 <Printer className="h-4 w-4 text-white" />
               </div>
-              <span className="text-sm font-bold tracking-wide">LUNDER'S 3D STUDIO</span>
+              <span className="text-sm font-bold tracking-wide">PRINTESSA · STUDIO 3D</span>
             </div>
             <p className="text-xs text-charcoal-400">DESIGN · PRINT · CREATE — From Imagination to Reality</p>
             <p className="text-xs text-charcoal-500">Algérie · Paiement à la livraison</p>

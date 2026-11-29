@@ -106,7 +106,7 @@ const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
 // A database slug is data, not a trusted filesystem path. Keep each generated
 // page inside its intended route directory and skip malformed path segments.
 const isSafeSlug = (value) =>
-  typeof value === 'string' && value.length > 0 && value !== '.' && value !== '..' && !value.includes('/') && !value.includes('\\\\') && !value.includes('\\0')
+  typeof value === 'string' && value.length > 0 && value !== '.' && value !== '..' && !value.includes('/') && !value.includes('\\') && !value.includes(String.fromCharCode(0))
 function pageHtml({ title, description, keywords = [], canonical, image, schema, type = 'website' }) {
   let html = template
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`)

@@ -703,7 +703,7 @@
   --studio-line: rgb(245 245 245 / 0.11);
   --studio-muted: #9a9a9f;
   --studio-red: #e32636;
-  overflow: clip;
+  overflow-x: clip;
 }
 
 .store-header {

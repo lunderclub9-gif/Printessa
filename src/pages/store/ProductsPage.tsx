@@ -49,7 +49,7 @@ export default function ProductsPage() {
   }, [categoriesRetry])
 
   useEffect(() => {
-    setPageSeo({ title: 'Boutique | LUNDER’S 3D STUDIO', description: 'Découvrez notre catalogue de produits imprimés en 3D et de créations sur mesure en Algérie.', canonicalUrl: `${window.location.origin}/boutique/produits` })
+    setPageSeo({ title: 'Boutique | PRINTESSA · STUDIO 3D', description: 'Découvrez notre catalogue de produits imprimés en 3D et de créations sur mesure en Algérie.', canonicalUrl: `${window.location.origin}/boutique/produits` })
   }, [])
 
   const urlQuery = searchParams.get('q') ?? ''
@@ -112,7 +112,7 @@ export default function ProductsPage() {
     <div className="catalog-page mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <header className="catalog-heading">
         <div>
-          <p className="catalog-eyebrow"><span /> COLLECTION LUNDER · 3D PRINTED</p>
+          <p className="catalog-eyebrow"><span /> COLLECTION PRINTESSA · 3D PRINTED</p>
           <h1>La boutique<span>.</span></h1>
           <p className="catalog-intro">Des créations pensées avec précision, fabriquées avec passion. Trouvez la pièce qui vous ressemble.</p>
         </div>

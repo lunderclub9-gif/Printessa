@@ -200,7 +200,7 @@ export default function ProductsPage() {
       )}
 
       {loading ? (
-        <div className="products-loading" aria-busy="true">
+        <div className="products-loading" role="status" aria-busy="true">
           <Package className="h-8 w-8 animate-pulse text-brand-red" />
           <span>Les créations prennent forme…</span>
         </div>
@@ -223,6 +223,8 @@ export default function ProductsPage() {
               Effacer les filtres
             </button>
           )}
+          <p className="mt-5 text-sm text-charcoal-400">Vous imaginez une pièce qui n’existe pas encore ?</p>
+          <Link to="/boutique/sur-mesure" className="btn-primary mt-3">Parler de mon projet</Link>
         </div>
       ) : (
         <div className="catalog-grid">

@@ -148,7 +148,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="hero-object" aria-label="Illustration abstraite d'un objet conçu en trois dimensions">
+          <div className="hero-object" aria-label="Sculpture en vase imprimée en 3D, dessinée en couches">
             <div className="hero-object__orbit hero-object__orbit--outer" />
             <div className="hero-object__orbit hero-object__orbit--inner" />
             <div className="hero-object__axis hero-object__axis--vertical" />
@@ -157,47 +157,31 @@ export default function HomePage() {
             <div className="hero-object__cube">
               <svg viewBox="0 0 420 420" role="img" aria-hidden="true">
                 <defs>
-                  <linearGradient id="cubeFront" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#f65b68" />
-                    <stop offset="1" stopColor="#8f1522" />
-                  </linearGradient>
-                  <linearGradient id="cubeSide" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#a91d2c" />
-                    <stop offset="1" stopColor="#360c12" />
-                  </linearGradient>
-                  <linearGradient id="cubeTop" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#ff9aa2" />
-                    <stop offset="1" stopColor="#c42b3a" />
-                  </linearGradient>
-                  <filter id="cubeShadow" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur stdDeviation="16" />
-                  </filter>
+                  <linearGradient id="vesselShell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff9aa4" /><stop offset=".34" stopColor="#e7475a" /><stop offset="1" stopColor="#64101e" /></linearGradient>
+                  <linearGradient id="vesselLight" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#ffb5bc" stopOpacity=".05" /><stop offset=".48" stopColor="#fff0f1" stopOpacity=".52" /><stop offset="1" stopColor="#ff7b89" stopOpacity=".02" /></linearGradient>
+                  <linearGradient id="vesselDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#a51e31" /><stop offset="1" stopColor="#300b13" /></linearGradient>
+                  <filter id="vesselShadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18" /></filter>
+                  <clipPath id="vesselClip"><path d="M210 47 C165 47 143 79 153 119 C160 151 184 169 159 198 C128 234 128 292 157 330 C172 350 190 362 210 369 C230 362 248 350 263 330 C292 292 292 234 261 198 C236 169 260 151 267 119 C277 79 255 47 210 47Z" /></clipPath>
                 </defs>
-                <ellipse cx="215" cy="340" rx="125" ry="24" fill="#e32636" opacity=".22" filter="url(#cubeShadow)" />
-                <g className="hero-object__solid">
-                  <path d="M210 64 345 139 210 215 75 139Z" fill="url(#cubeTop)" stroke="#ffadb4" strokeOpacity=".7" />
-                  <path d="M75 139 210 215 210 365 75 288Z" fill="url(#cubeFront)" stroke="#f76c78" strokeOpacity=".55" />
-                  <path d="M210 215 345 139 345 288 210 365Z" fill="url(#cubeSide)" stroke="#e94b59" strokeOpacity=".55" />
-                  <path d="M210 64V215M75 139 210 215 345 139" fill="none" stroke="#ffd2d5" strokeOpacity=".45" strokeWidth="2" />
-                  <path d="M105 156 210 215 210 330M315 156 210 215" fill="none" stroke="#ffb0b7" strokeOpacity=".2" strokeWidth="1.5" />
-                  <path d="M75 288 210 365 345 288" fill="none" stroke="#ff9aa2" strokeOpacity=".3" strokeWidth="2" />
+                <ellipse cx="210" cy="365" rx="112" ry="19" fill="#e32636" opacity=".25" filter="url(#vesselShadow)" />
+                <path d="M210 47 C165 47 143 79 153 119 C160 151 184 169 159 198 C128 234 128 292 157 330 C172 350 190 362 210 369 C230 362 248 350 263 330 C292 292 292 234 261 198 C236 169 260 151 267 119 C277 79 255 47 210 47Z" fill="url(#vesselShell)" stroke="#ffadb5" strokeOpacity=".7" strokeWidth="1.5" />
+                <g clipPath="url(#vesselClip)" fill="none" stroke="#ffd4d8" strokeOpacity=".28" strokeWidth="1.5">
+                  <path d="M118 102 Q210 130 302 102" /><path d="M118 118 Q210 146 302 118" /><path d="M118 134 Q210 162 302 134" /><path d="M118 150 Q210 178 302 150" /><path d="M118 166 Q210 194 302 166" /><path d="M118 182 Q210 210 302 182" /><path d="M118 198 Q210 226 302 198" /><path d="M118 214 Q210 242 302 214" /><path d="M118 230 Q210 258 302 230" /><path d="M118 246 Q210 274 302 246" /><path d="M118 262 Q210 290 302 262" /><path d="M118 278 Q210 306 302 278" /><path d="M118 294 Q210 322 302 294" /><path d="M118 310 Q210 338 302 310" /><path d="M118 326 Q210 354 302 326" />
                 </g>
-                <g fill="none" stroke="#ff9aa2" strokeOpacity=".32" strokeWidth="1">
-                  <path d="M95 151 210 216 325 151" />
-                  <path d="M95 176 210 241 325 176" />
-                  <path d="M95 201 210 266 325 201" />
-                  <path d="M95 226 210 291 325 226" />
-                  <path d="M95 251 210 316 325 251" />
-                </g>
+                <path d="M210 48 C177 49 160 78 168 113 C177 148 198 164 177 197 C150 238 151 292 177 326" fill="none" stroke="url(#vesselLight)" strokeWidth="12" strokeLinecap="round" />
+                <path d="M210 47 C255 47 277 79 267 119 C260 151 236 169 261 198 C292 234 292 292 263 330 C248 350 230 362 210 369" fill="none" stroke="url(#vesselDark)" strokeWidth="8" opacity=".75" />
+                <ellipse cx="210" cy="49" rx="43" ry="12" fill="#ffb1ba" opacity=".78" /><ellipse cx="210" cy="51" rx="31" ry="7" fill="#5c111d" opacity=".72" />
+                <path d="M165 91 Q210 105 255 91" fill="none" stroke="#fff0f1" strokeOpacity=".38" strokeWidth="2" /><path d="M154 291 Q210 326 266 291" fill="none" stroke="#ff9aa4" strokeOpacity=".34" strokeWidth="2" /><path d="M184 369 Q210 382 236 369" fill="none" stroke="#ffb1ba" strokeOpacity=".45" strokeWidth="2" />
+                <g fill="#ffe1e4"><circle cx="154" cy="119" r="2.5" opacity=".8" /><circle cx="267" cy="119" r="2.5" opacity=".65" /><circle cx="157" cy="330" r="2" opacity=".55" /><circle cx="263" cy="330" r="2" opacity=".55" /></g>
               </svg>
             </div>
             <div className="hero-object__label hero-object__label--top">
-              <span>FIG. 001</span>
-              <span>FORM / MATTER</span>
+              <span>PRINTESSA / 001</span>
+              <span>LAYERED FORM</span>
             </div>
             <div className="hero-object__label hero-object__label--bottom">
               <span className="hero-object__live-dot" />
-              <span>DESIGNED TO EXIST</span>
+              <span>CRAFTED LAYER BY LAYER</span>
             </div>
             <div className="hero-object__coordinate">36°45' N&nbsp; 5°03' E</div>
           </div>

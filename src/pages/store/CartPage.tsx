@@ -9,10 +9,10 @@ export default function CartPage() {
 
   return (
     <div className="cart-page mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="mb-6 text-3xl font-bold text-offwhite">Mon panier</h1>
+      <header className="cart-heading"><p className="catalog-eyebrow"><span /> VOTRE SÉLECTION · LUNDER STUDIO</p><h1>Votre panier<span>.</span></h1><p>Les pièces que vous avez choisies, réunies au même endroit.</p><div className="cart-heading__count">{items.length.toString().padStart(2, "0")} ARTICLE{items.length > 1 ? "S" : ""}</div></header>
 
       {items.length === 0 ? (
-        <div className="card py-16 text-center">
+        <div className="cart-empty card py-16 text-center">
           <ShoppingCart className="mx-auto mb-4 h-12 w-12 text-charcoal-500" />
           <p className="text-charcoal-300">Votre panier est vide.</p>
           <Link to="/boutique/produits" className="btn-primary mt-6">
@@ -20,7 +20,7 @@ export default function CartPage() {
           </Link>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="cart-content space-y-6">
           {items.length > MAX_ORDER_LINES && (
             <div role="alert" className="admin-feedback admin-feedback-error">
               Votre panier contient {items.length} références différentes. Une commande ne peut
@@ -31,7 +31,7 @@ export default function CartPage() {
           <div className="space-y-3">
             {items.map((line) => (
               <div key={line.key} className="cart-line card flex gap-4 p-4">
-                <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-charcoal-800">
+                <div className="cart-line__image h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-charcoal-800">
                   {line.imageUrl ? (
                     <img
                       src={line.imageUrl}
@@ -98,7 +98,7 @@ export default function CartPage() {
             ))}
           </div>
 
-          <div className="card p-4">
+          <div className="cart-summary card p-4">
             <div className="flex items-center justify-between text-sm text-charcoal-300">
               <span>Sous-total</span>
               <span className="text-base font-semibold text-offwhite">{formatDzd(subtotal)}</span>
@@ -109,7 +109,7 @@ export default function CartPage() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:justify-between">
+          <div className="cart-actions flex flex-col gap-3 sm:flex-row sm:justify-between">
             <Link to="/boutique/produits" className="btn-ghost">
               <ArrowLeft className="h-4 w-4" />
               Continuer mes achats

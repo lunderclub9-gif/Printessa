@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, Package, Loader2, ShoppingCart, Check, ChevronLeft, ChevronRight, Maximize2, X, Image as ImageIcon, Box } from 'lucide-react'
 import {
@@ -29,6 +29,8 @@ export default function ProductDetailPage() {
   const [modelLoading, setModelLoading] = useState(false)
   const [modelLoadError, setModelLoadError] = useState(false)
   const [imageFullscreen, setImageFullscreen] = useState(false)
+  const fullscreenTriggerRef = useRef<HTMLButtonElement>(null)
+  const fullscreenCloseRef = useRef<HTMLButtonElement>(null)
   const [selectedColor, setSelectedColor] = useState<string | null>(null)
   const [selection, setSelection] = useState<Record<string, string>>({})
   const [added, setAdded] = useState(false)
@@ -148,6 +150,32 @@ export default function ProductDetailPage() {
       active = false
     }
   }, [product?.id, product?.model_url])
+
+  useEffect(() => {
+    if (!imageFullscreen) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    fullscreenCloseRef.current?.focus()
+
+    const handleDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setImageFullscreen(false)
+      } else if (event.key === 'Tab') {
+        // The lightbox contains one action; keep keyboard focus inside it.
+        event.preventDefault()
+        fullscreenCloseRef.current?.focus()
+      }
+    }
+
+    window.addEventListener('keydown', handleDialogKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleDialogKeyDown)
+      document.body.style.overflow = previousOverflow
+      fullscreenTriggerRef.current?.focus()
+    }
+  }, [imageFullscreen])
 
   useEffect(() => {
     if (!product) return
@@ -332,7 +360,7 @@ export default function ProductDetailPage() {
                   <button type="button" onClick={() => { const index = images.findIndex((img) => img.image_url === activeImage); setActiveImage(images[(index + 1) % images.length].image_url) }} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-2 text-white" aria-label="Photo suivante"><ChevronRight className="h-5 w-5" /></button>
                 </>
               )}
-              <button type="button" onClick={() => setImageFullscreen(true)} className="absolute bottom-3 right-3 rounded-lg bg-black/65 p-2 text-white" aria-label="Agrandir la photo"><Maximize2 className="h-4 w-4" /></button>
+              <button ref={fullscreenTriggerRef} type="button" onClick={() => setImageFullscreen(true)} className="absolute bottom-3 right-3 rounded-lg bg-black/65 p-2 text-white" aria-label="Agrandir la photo"><Maximize2 className="h-4 w-4" /></button>
             </div>
           ) : product.model_url ? (
             modelSrc ? (
@@ -359,7 +387,7 @@ export default function ProductDetailPage() {
           )}
           {imageFullscreen && activeImage && (
             <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4" role="dialog" aria-modal="true" aria-label="Aperçu de la photo" onClick={() => setImageFullscreen(false)}>
-              <button type="button" onClick={() => setImageFullscreen(false)} className="absolute right-4 top-4 rounded-full bg-charcoal-800 p-3 text-white" aria-label="Fermer l’aperçu"><X className="h-5 w-5" /></button>
+              <button ref={fullscreenCloseRef} type="button" onClick={() => setImageFullscreen(false)} className="absolute right-4 top-4 rounded-full bg-charcoal-800 p-3 text-white" aria-label="Fermer l’aperçu"><X className="h-5 w-5" /></button>
               <img src={activeImage} alt={product.name} className="max-h-full max-w-full object-contain" onClick={(event) => event.stopPropagation()} />
             </div>
           )}

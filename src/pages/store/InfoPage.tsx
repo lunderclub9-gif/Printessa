@@ -63,7 +63,7 @@ export default function InfoPage() {
 
   return (
     <div className="store-info-page mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <p className="catalog-eyebrow"><span /> LUNDER 3D STUDIO · À PROPOS</p>
+      <p className="catalog-eyebrow"><span /> PRINTESSA · À PROPOS</p>
       <h1 className="store-info-title">Le studio<span>.</span></h1>
       <p className="store-info-lead">Toutes les informations utiles pour créer et commander en toute confiance.</p>
 

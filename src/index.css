@@ -2130,3 +2130,59 @@
   .storefront .cart-line__image img { transition: none !important; }
   .storefront .cart-line:hover .cart-line__image img { transform: none; }
 }
+
+
+/* Custom creation is a guided studio brief, not a generic contact form. */
+.storefront .custom-request-form > .admin-card,
+.storefront .custom-request-form > .custom-request-panel {
+  border: 1px solid rgb(245 241 236 / .09);
+  border-radius: 1.1rem;
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / .035), transparent 58%),
+    #111115;
+  box-shadow: 0 16px 42px rgb(0 0 0 / .12);
+}
+.storefront .custom-request-form > .admin-card h2,
+.storefront .custom-request-form > .custom-request-panel h2 {
+  letter-spacing: -.035em;
+}
+.storefront .custom-request-form .input-field {
+  min-height: 2.9rem;
+  border-color: rgb(245 241 236 / .13);
+  background: #0c0c10;
+  color: #f5f1ec;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.storefront .custom-request-form .input-field:focus {
+  border-color: rgb(231 71 90 / .8);
+  box-shadow: 0 0 0 3px rgb(217 47 66 / .11);
+  outline: none;
+}
+.storefront .custom-request-form .btn-secondary {
+  min-height: 2.8rem;
+  border-color: rgb(245 241 236 / .13);
+  background: rgb(255 255 255 / .025);
+}
+.storefront .custom-request-form .btn-secondary:hover {
+  border-color: rgb(231 71 90 / .48);
+  background: rgb(217 47 66 / .07);
+}
+.storefront .custom-request-form input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: #e7475a;
+}
+.storefront .custom-request-form > .admin-card ul > li {
+  border-color: rgb(245 241 236 / .1);
+}
+.storefront .custom-request-form > button[type="submit"] {
+  min-height: 3.3rem;
+  box-shadow: 0 14px 34px rgb(217 47 66 / .18);
+}
+@media (max-width: 680px) {
+  .storefront .custom-request-page { padding-top: 2rem; }
+  .storefront .custom-request-form { gap: 1rem; }
+  .storefront .custom-request-form > .admin-card,
+  .storefront .custom-request-form > .custom-request-panel { padding: 1.05rem; }
+  .storefront .custom-request-title { font-size: clamp(2.8rem, 12vw, 4rem); }
+}

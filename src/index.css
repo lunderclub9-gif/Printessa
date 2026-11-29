@@ -2186,3 +2186,68 @@
   .storefront .custom-request-form > .custom-request-panel { padding: 1.05rem; }
   .storefront .custom-request-title { font-size: clamp(2.8rem, 12vw, 4rem); }
 }
+
+
+/* Homepage editorial rhythm and keyboard-safe discovery cards. */
+.storefront-home .capability-card__link:focus-visible,
+.storefront-home .hero-scroll-link:focus-visible,
+.storefront-home .hero-button:focus-visible,
+.storefront-home .section-link:focus-visible {
+  outline: 2px solid #ff8994;
+  outline-offset: 4px;
+}
+.storefront-home .principle-card {
+  background:
+    radial-gradient(circle at 100% 0, rgb(217 47 66 / .055), transparent 42%),
+    #0d0d10;
+  transition: background-color .3s ease;
+}
+.storefront-home .principle-card:hover {
+  background:
+    radial-gradient(circle at 100% 0, rgb(217 47 66 / .12), transparent 48%),
+    #111115;
+}
+.storefront-home .capability-card__link {
+  border-radius: 1rem;
+  box-shadow: 0 12px 34px rgb(0 0 0 / .12);
+}
+.storefront-home .capability-card__art::after {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgb(245 241 236 / .045);
+  border-radius: .6rem;
+  content: "";
+  pointer-events: none;
+}
+.storefront-home .studio-statement {
+  border-block: 1px solid rgb(245 241 236 / .07);
+}
+.storefront-home .studio-statement__content .hero-button {
+  box-shadow: 0 12px 34px rgb(217 47 66 / .18);
+}
+.storefront-home .closing-strip {
+  flex-wrap: wrap;
+  text-align: center;
+}
+@media (max-width: 680px) {
+  .storefront-home .manifesto-section {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+    padding-block: 5rem 4.5rem;
+  }
+  .storefront-home .manifesto-aside { max-width: 34rem; }
+  .storefront-home .principles-section,
+  .storefront-home .capabilities-section { padding-bottom: 4.5rem; }
+  .storefront-home .principles-grid { grid-template-columns: 1fr; }
+  .storefront-home .principle-card { min-height: 0; padding: 1.35rem; }
+  .storefront-home .principle-card h3 { margin-top: 1.5rem; }
+  .storefront-home .capabilities-heading { align-items: flex-start; flex-direction: column; }
+  .storefront-home .capability-card__art { min-height: 230px; }
+  .storefront-home .studio-statement { min-height: 390px; }
+  .storefront-home .studio-statement__content { padding-block: 4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .storefront-home .principle-card,
+  .storefront-home .capability-card__link { transition: none !important; }
+  .storefront-home .capability-card__link:hover { transform: none; }
+}

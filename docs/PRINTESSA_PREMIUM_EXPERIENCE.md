@@ -216,6 +216,11 @@ The redesign is ready for production review only when all required phases are co
 
 ## 9. Change log
 
+### 2026-11-29 — order and custom-request tracking feedback
+- Added accessible loading announcements and alert semantics to order confirmation and custom-request status pages.
+- Order tracking now announces lookup errors and communicates its active search state on the submit control.
+- Custom-request status now announces decision success/errors without changing quote decisions, request workflow or tracking RPCs.
+
 ### 2026-11-29 — catalog zero-result path
 - Catalog loading now exposes a status announcement; a search/category combination with no matching products offers a direct path to the existing custom-creation request flow while retaining the clear-filters action.
 - No catalog query, category selection or custom-request submission logic changed.

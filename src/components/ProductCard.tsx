@@ -1,5 +1,5 @@
+import { ArrowUpRight, Package } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Package } from 'lucide-react'
 import type { Product } from '@/lib/supabase'
 import { formatDzd } from '@/lib/format'
 import posthog, { isPostHogEnabled } from '@/lib/posthog'
@@ -25,36 +25,42 @@ export default function ProductCard({ product, imageUrl }: Props) {
           })
         }
       }}
-      className="group card overflow-hidden transition-all hover:border-brand-red/30"
+      className="product-card group card"
     >
-      <div className="aspect-square overflow-hidden bg-charcoal-800">
+      <div className="product-card__media">
         {imageUrl ? (
           <img
             src={imageUrl}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            decoding="async"
+            className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <Package className="h-10 w-10 text-charcoal-600" />
+          <div className="product-card__placeholder">
+            <Package className="h-10 w-10" aria-hidden="true" />
+            <span>Création 3D</span>
           </div>
         )}
+        <span className={`product-card__availability ${available ? 'is-available' : 'is-unavailable'}`}>
+          <span aria-hidden="true" className="product-card__availability-dot" />
+          {availabilityLabel}
+        </span>
+        <span className="product-card__open" aria-hidden="true">
+          <ArrowUpRight className="h-4 w-4" />
+        </span>
       </div>
-      <div className="p-4">
-        {product.category && (
-          <span className="text-[10px] font-medium tracking-wide text-charcoal-400 uppercase">
-            {product.category.name}
-          </span>
-        )}
-        <h3 className="mt-1 truncate text-sm font-semibold text-offwhite group-hover:text-brand-red-light transition-colors">
-          {product.name}
-        </h3>
-        <div className="mt-2 flex items-center justify-between">
-          <span className="text-base font-bold text-offwhite">{formatDzd(product.price_dzd)}</span>
-          <span className={`text-[10px] ${available ? 'text-green-500' : 'text-brand-red-light'}`}>
-            {availabilityLabel}
-          </span>
+      <div className="product-card__body">
+        <div className="flex min-h-4 items-center justify-between gap-2">
+          {product.category ? (
+            <span className="product-card__category">{product.category.name}</span>
+          ) : <span className="product-card__category">LUNDER STUDIO</span>}
+          {product.made_to_order && <span className="product-card__made-to-order">SUR COMMANDE</span>}
+        </div>
+        <h3 className="product-card__title">{product.name}</h3>
+        <div className="product-card__footer">
+          <span className="product-card__price">{formatDzd(product.price_dzd)}</span>
+          <span className="product-card__discover">Découvrir <ArrowUpRight className="h-3.5 w-3.5" /></span>
         </div>
       </div>
     </Link>

@@ -356,7 +356,7 @@ export default function ProductDetailPage() {
             )
           ) : activeImage && !failedImages[activeImage] ? (
             <div className="product-main-image group relative aspect-square overflow-hidden rounded-xl border border-charcoal-400/15 bg-charcoal-800">
-              <img src={activeImage} alt={product.name} onError={() => setFailedImages((current) => ({ ...current, [activeImage]: true }))} className="h-full w-full object-contain" />
+              <img src={activeImage} alt={product.name} onError={() => { setFailedImages((current) => ({ ...current, [activeImage]: true })); setImageFullscreen(false) }} className="h-full w-full object-contain" />
               {images.length > 1 && (
                 <>
                   <button type="button" onClick={() => { const index = images.findIndex((img) => img.image_url === activeImage); const currentIndex = index < 0 ? 0 : index; setActiveImage(images[(currentIndex - 1 + images.length) % images.length].image_url) }} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-2 text-white" aria-label="Photo précédente"><ChevronLeft className="h-5 w-5" /></button>
@@ -364,6 +364,11 @@ export default function ProductDetailPage() {
                 </>
               )}
               <button ref={fullscreenTriggerRef} type="button" onClick={() => setImageFullscreen(true)} className="absolute bottom-3 right-3 rounded-lg bg-black/65 p-2 text-white" aria-label="Agrandir la photo"><Maximize2 className="h-4 w-4" /></button>
+            </div>
+          ) : activeImage && failedImages[activeImage] ? (
+            <div className="flex aspect-square flex-col items-center justify-center gap-3 rounded-xl border border-charcoal-400/15 bg-charcoal-800">
+              <Package className="h-12 w-12 text-charcoal-600" />
+              <p className="text-xs text-charcoal-400">Cette photo n’est plus disponible</p>
             </div>
           ) : product.model_url ? (
             modelSrc ? (

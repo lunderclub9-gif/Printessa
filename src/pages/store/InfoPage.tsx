@@ -62,8 +62,10 @@ export default function InfoPage() {
     .filter((social): social is { key: string; label: string; url: string } => Boolean(social.url))
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-bold text-offwhite">Informations</h1>
+    <div className="store-info-page mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <p className="catalog-eyebrow"><span /> LUNDER 3D STUDIO · À PROPOS</p>
+      <h1 className="store-info-title">Le studio<span>.</span></h1>
+      <p className="store-info-lead">Toutes les informations utiles pour créer et commander en toute confiance.</p>
 
       {error && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-red/30 bg-brand-red/10 px-4 py-3 text-sm text-brand-red-light">
@@ -75,7 +77,7 @@ export default function InfoPage() {
       )}
       {loading && <p role="status" className="mt-4 text-sm text-charcoal-400">Chargement des informations…</p>}
 
-      <section className="admin-card mt-6 space-y-2 text-sm text-charcoal-300">
+      <section className="store-info-contact admin-card mt-6 space-y-2 text-sm text-charcoal-300">
         <h2 className="mb-2 text-lg font-semibold text-offwhite">Nous contacter</h2>
         {settings.phone ? (
           <p className="flex items-center gap-2">
@@ -129,7 +131,7 @@ export default function InfoPage() {
       ]
         .filter((section) => settings[section.key])
         .map((section) => (
-          <section key={section.key} className="admin-card mt-4">
+          <section key={section.key} className="store-info-policy admin-card mt-4">
             <h2 className="mb-2 text-lg font-semibold text-offwhite">{section.title}</h2>
             <p className="whitespace-pre-line text-sm leading-relaxed text-charcoal-300">
               {settings[section.key]}

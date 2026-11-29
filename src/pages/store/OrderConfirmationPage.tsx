@@ -71,8 +71,8 @@ export default function OrderConfirmationPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-brand-red" />
+      <div role="status" aria-label="Chargement de la confirmation" className="flex min-h-64 items-center justify-center py-24">
+        <Loader2 className="h-8 w-8 animate-spin text-brand-red" /><span className="sr-only">Chargement de la confirmation…</span>
       </div>
     )
   }
@@ -82,7 +82,7 @@ export default function OrderConfirmationPage() {
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <Package className="mx-auto mb-4 h-12 w-12 text-charcoal-500" />
         <h1 className="text-xl font-semibold text-offwhite">Commande introuvable</h1>
-        <p className="mt-2 text-sm text-charcoal-400">{error}</p>
+        <p role="alert" className="mt-2 text-sm text-charcoal-400">{error}</p>
         {token && (
           <button type="button" onClick={() => setRetryKey((value) => value + 1)} className="btn-secondary mt-6">
             Réessayer

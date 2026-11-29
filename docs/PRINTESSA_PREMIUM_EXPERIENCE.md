@@ -198,7 +198,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [ ] Review bundle size, image loading, layout shift and 3D loading.
 - [ ] Check keyboard-only navigation, reduced motion, contrast and responsive widths.
 - [ ] Perform regression review of admin and protected business workflows.
-- [!] GitHub Actions validation passed for catalogue-search commit `dbf5968456f43b88d6a68f85d9f761973f1e3050`. The latest product-lightbox accessibility commit `0f6890765e7a3ba12aefa4ed9c5a2c13b7deb185` is still running CI (run `46210764754`). Vercel preview failed for the catalogue-search commit and is pending for the latest lightbox commit; the connected Vercel integration returns 404 for the deployment and does not expose the Printessa project/logs.
+- [!] GitHub Actions validation passed for catalogue-search commit `dbf5968456f43b88d6a68f85d9f761973f1e3050`. The latest product-lightbox accessibility commit `0f6890765e7a3ba12aefa4ed9c5a2c13b7deb185` also passed all GitHub Actions checks (run `46210764754`). Vercel preview failed for both the catalogue-search and lightbox commits; the connected Vercel integration returns 404 for the deployment and does not expose the Printessa project/logs.
 - [ ] Prepare a PR with a clear summary, screenshots if available, test evidence and known limitations.
 
 ## 8. Definition of done
@@ -290,8 +290,8 @@ The redesign is ready for production review only when all required phases are co
 
 - Draft PR: [#8 — Printessa premium cinematic storefront experience](https://github.com/lunderclub9-gif/Printessa/pull/8).
 - The first PR commit passed GitHub Actions: migration filename validation, npm audit security gate, ESLint, TypeScript typecheck, unit tests and production build.
-- GitHub Actions passed on multiple recent application-code heads, including the checkout/footer batch `fceb32a83f197324eb80a7eb52e6d251e04591f3`, custom-request styling head `af7fc1e08bf6d0dd696adf62d59b52e6e233a397`, homepage refinement head `eb90d0156a023e28461bc92200d22e774a57a59e`, and catalogue-search performance commit `dbf5968456f43b88d6a68f85d9f761973f1e3050` (CI run `46210709629`, success). Product-lightbox accessibility commit `0f6890765e7a3ba12aefa4ed9c5a2c13b7deb185` is currently running CI run `46210764754`.
-- Vercel preview failed on the catalogue-search commit and is pending on the latest lightbox commit. The deployment detail endpoint returns `not_found` for the new deployment ID as well, and the connected account does not expose the Printessa project or build logs. No project settings or environment variables were changed.
+- GitHub Actions passed on multiple recent application-code heads, including the checkout/footer batch `fceb32a83f197324eb80a7eb52e6d251e04591f3`, custom-request styling head `af7fc1e08bf6d0dd696adf62d59b52e6e233a397`, homepage refinement head `eb90d0156a023e28461bc92200d22e774a57a59e`, and catalogue-search performance commit `dbf5968456f43b88d6a68f85d9f761973f1e3050` (CI run `46210709629`, success). Product-lightbox accessibility commit `0f6890765e7a3ba12aefa4ed9c5a2c13b7deb185` also passed the full validation workflow (CI run `46210764754`).
+- Vercel preview failed on both the catalogue-search and lightbox commits. The latest failed deployment is `8mHeD6YTQYzGTLQBwcvucFgzRXid`; its deployment detail endpoint returns `not_found`, and the connected account does not expose the Printessa project or build logs. No project settings or environment variables were changed.
 - Production `main` remains unchanged.
 
 ## 11. Handoff / how to continue in a new conversation

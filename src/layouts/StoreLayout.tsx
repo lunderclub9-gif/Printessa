@@ -153,7 +153,6 @@ export default function StoreLayout() {
               className="btn-ghost hidden md:inline-flex"
               aria-label="Rechercher"
               aria-expanded={searchOpen}
-              aria-controls="store-desktop-search"
               type="button"
               onClick={() => setSearchOpen((open) => !open)}
             >

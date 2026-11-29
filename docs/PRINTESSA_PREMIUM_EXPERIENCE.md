@@ -219,7 +219,8 @@ The redesign is ready for production review only when all required phases are co
 ### 2026-11-29 — SEO route-generation hardening
 - Audited the generated SEO page paths and found that database-provided product/category slugs were interpolated into filesystem output paths without rejecting path separators.
 - Added a safe single-segment slug guard before writing product/category HTML pages and excluded invalid product slugs from generated collection/listing structured data, preventing malformed records from creating unintended filesystem paths or broken `/undefined` item URLs.
-- No database records, route definitions, SEO settings or customer-facing runtime behavior were changed. Full GitHub Actions CI run `46212600132` passed: migration filename validation, dependency security gate, ESLint, TypeScript, unit tests and production build.
+- Sitemap generation now omits invalid `lastmod` values instead of allowing one malformed database timestamp to crash the production build.
+- No database records, route definitions, SEO settings or customer-facing runtime behavior were changed. Slug hardening passed full GitHub Actions CI run `46212600132`; sitemap-date hardening is awaiting its own CI run.
 
 ### 2026-11-29 — order and custom-request tracking feedback
 - Added accessible loading announcements and alert semantics to order confirmation and custom-request status pages.

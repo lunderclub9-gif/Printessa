@@ -218,8 +218,9 @@ The redesign is ready for production review only when all required phases are co
 
 ### 2026-11-29 — order and custom-request tracking feedback
 - Added accessible loading announcements and alert semantics to order confirmation and custom-request status pages.
-- Order tracking now announces lookup errors and communicates its active search state on the submit control.
+- Order tracking now announces lookup errors and communicates its active search state on the submit control; its example placeholder no longer suggests a legacy order-number prefix.
 - Custom-request status now announces decision success/errors without changing quote decisions, request workflow or tracking RPCs.
+- Removed a legacy-looking order-number example from the tracking form; customers are prompted to enter the number printed on their own ticket.
 
 ### 2026-11-29 — catalog zero-result path
 - Catalog loading now exposes a status announcement; a search/category combination with no matching products offers a direct path to the existing custom-creation request flow while retaining the clear-filters action.

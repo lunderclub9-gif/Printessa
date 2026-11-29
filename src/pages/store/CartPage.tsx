@@ -9,7 +9,7 @@ export default function CartPage() {
 
   return (
     <div className="cart-page mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-      <header className="cart-heading"><p className="catalog-eyebrow"><span /> VOTRE SÉLECTION · LUNDER STUDIO</p><h1>Votre panier<span>.</span></h1><p>Les pièces que vous avez choisies, réunies au même endroit.</p><div className="cart-heading__count">{items.length.toString().padStart(2, "0")} ARTICLE{items.length > 1 ? "S" : ""}</div></header>
+      <header className="cart-heading"><p className="catalog-eyebrow"><span /> VOTRE SÉLECTION · PRINTESSA</p><h1>Votre panier<span>.</span></h1><p>Les pièces que vous avez choisies, réunies au même endroit.</p><div className="cart-heading__count">{items.length.toString().padStart(2, "0")} ARTICLE{items.length > 1 ? "S" : ""}</div></header>
 
       {items.length === 0 ? (
         <div className="cart-empty card py-16 text-center">

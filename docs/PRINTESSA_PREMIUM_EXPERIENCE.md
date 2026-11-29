@@ -166,7 +166,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 
 ### Phase 3 — catalog and category experience
 - [ ] Refine product card hierarchy and imagery.
-- [ ] Refine catalog grid, category header, filters, sorting and search states.
+- [~] Added a compact touch-first horizontal category-filter rail on small screens, improved focus feedback and refined the catalog search surface; broader catalog review remains.
 - [ ] Confirm stock, variants, made-to-order and prices remain accurate.
 - [ ] Test empty, loading, error and narrow-screen layouts.
 
@@ -215,6 +215,11 @@ A phase is not complete just because the code was committed. Mark it `[x]` only 
 The redesign is ready for production review only when all required phases are complete, CI passes, the PR diff is reviewed, and a human can verify the deployment. Do not merge to `main` without explicit owner approval.
 
 ## 9. Change log
+
+### 2026-11-29 — catalog mobile interaction pass
+- Made category filters a horizontally scrollable, snap-aligned rail on small screens so large category sets do not create a tall stack of chips.
+- Improved focus visibility for category and category-page links, and refined the search focus surface and result-count layout on mobile.
+- No catalog query, filter state, URL synchronization or product availability logic changed.
 
 ### 2026-11-29 — CI and preview deployment review
 - GitHub Actions passed for the application-code head `0a615460ebc27a2a3f4081550f16776a41ce5aa8`: migration filename validation, dependency audit gate, lint, typecheck, unit tests and production build.

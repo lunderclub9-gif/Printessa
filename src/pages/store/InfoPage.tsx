@@ -62,7 +62,7 @@ export default function InfoPage() {
     setPageSeo({
       title: 'Le studio | PRINTESSA · STUDIO 3D',
       description: 'Découvrez l’approche Printessa, notre univers de création 3D et les moyens de contacter le studio pour votre projet.',
-      canonicalUrl: `${window.location.origin}/boutique/a-propos`,
+      canonicalUrl: `${window.location.origin}/boutique/informations`,
       type: 'website',
     })
   }, [])

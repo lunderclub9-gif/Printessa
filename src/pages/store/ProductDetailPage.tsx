@@ -296,16 +296,16 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="product-detail-shell mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Link to="/boutique/produits" className="btn-ghost mb-6">
         <ArrowLeft className="h-4 w-4" />
         Retour
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <div className="space-y-4">
+        <section className="product-detail-gallery product-gallery space-y-4" aria-label="Photos et aperçu du produit">
           {product.model_url && images.length > 0 && (
-            <div className="flex gap-2 rounded-xl border border-charcoal-400/15 bg-charcoal-800/60 p-1" role="group" aria-label="Mode d’affichage du produit">
+            <div className="product-media-switch flex gap-2 rounded-xl border border-charcoal-400/15 bg-charcoal-800/60 p-1" role="group" aria-label="Mode d’affichage du produit">
               <button type="button" onClick={() => setMediaMode('photos')} aria-pressed={mediaMode === 'photos'} className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${mediaMode === 'photos' ? 'bg-brand-red text-white' : 'text-charcoal-300 hover:text-white'}`}>
                 <ImageIcon className="h-4 w-4" /> Photos
               </button>
@@ -324,7 +324,7 @@ export default function ProductDetailPage() {
               </div>
             )
           ) : activeImage ? (
-            <div className="group relative aspect-square overflow-hidden rounded-xl border border-charcoal-400/15 bg-charcoal-800">
+            <div className="product-main-image group relative aspect-square overflow-hidden rounded-xl border border-charcoal-400/15 bg-charcoal-800">
               <img src={activeImage} alt={product.name} className="h-full w-full object-contain" />
               {images.length > 1 && (
                 <>
@@ -349,7 +349,7 @@ export default function ProductDetailPage() {
           )}
 
           {images.length > 0 && mediaMode === 'photos' && (
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+            <div className="product-thumbnails grid grid-cols-4 gap-2 sm:grid-cols-5">
               {images.map((img) => (
                 <button key={img.id} type="button" onClick={() => setActiveImage(img.image_url)} aria-label={`Afficher ${img.alt_text || 'la photo'}`} aria-pressed={activeImage === img.image_url} className={`aspect-square overflow-hidden rounded-lg border-2 transition-colors ${activeImage === img.image_url ? 'border-brand-red' : 'border-transparent hover:border-charcoal-400'}`}>
                   <img src={img.image_url} alt={img.alt_text ?? product.name} loading="lazy" className="h-full w-full object-cover" />
@@ -363,16 +363,17 @@ export default function ProductDetailPage() {
               <img src={activeImage} alt={product.name} className="max-h-full max-w-full object-contain" onClick={(event) => event.stopPropagation()} />
             </div>
           )}
-        </div>
+        </section>
 
-        <div className="space-y-6">
-          <div>
+        <section className="product-detail-info product-info space-y-6">
+          <div className="product-info-heading">
+            <p className="catalog-eyebrow"><span /> PIÈCE DU STUDIO · LUNDER 3D</p>
             {product.category && (
               <span className="text-xs font-medium tracking-wide text-brand-red uppercase">
                 {product.category.name}
               </span>
             )}
-            <h1 className="mt-1 text-3xl font-bold text-offwhite">{product.name}</h1>
+            <h1 className="product-info-title mt-1 text-3xl font-bold text-offwhite">{product.name}</h1>
             <div className="mt-3 flex items-center gap-3">
               <span className="text-2xl font-bold text-offwhite">{formatDzd(displayPrice)}</span>
               <span
@@ -446,7 +447,7 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-4 rounded-xl border border-charcoal-400/15 bg-charcoal-800/50 p-4">
+          <div className="product-specs grid grid-cols-2 gap-4 rounded-xl border border-charcoal-400/15 bg-charcoal-800/50 p-4">
             {product.material && (
               <div>
                 <span className="text-xs text-charcoal-400">Matière</span>
@@ -473,7 +474,7 @@ export default function ProductDetailPage() {
             )}
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="product-purchase flex flex-col gap-2">
             <div className="flex flex-col gap-3 sm:flex-row">
               <button
                 type="button"
@@ -498,7 +499,7 @@ export default function ProductDetailPage() {
             )}
           </div>
 
-          <div className="rounded-xl border border-charcoal-400/15 bg-charcoal-800/30 p-4">
+          <div className="product-promise rounded-xl border border-charcoal-400/15 bg-charcoal-800/30 p-4">
             <div className="flex items-start gap-3">
               <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-500" />
               <p className="text-xs text-charcoal-300">
@@ -506,7 +507,7 @@ export default function ProductDetailPage() {
               </p>
             </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   )

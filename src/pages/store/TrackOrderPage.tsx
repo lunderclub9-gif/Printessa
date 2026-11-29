@@ -55,13 +55,14 @@ export default function TrackOrderPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-      <h1 className="text-2xl font-bold text-offwhite">Suivre ma commande</h1>
+    <div className="track-order-page mx-auto max-w-2xl px-4 py-10 sm:px-6">
+      <p className="catalog-eyebrow"><span /> APRÈS VOTRE COMMANDE · LUNDER STUDIO</p>
+      <h1 className="track-order-title">Votre commande.<br /><span>En chemin.</span></h1>
       <p className="mt-2 text-sm text-charcoal-400">
         Saisissez votre numéro de commande et le téléphone utilisé lors de la commande.
       </p>
 
-      <form onSubmit={handleSubmit} className="admin-card mt-6 space-y-4">
+      <form onSubmit={handleSubmit} className="track-order-form admin-card mt-6 space-y-4">
         <label className="block">
           <span className="label-text">Numéro de commande</span>
           <input
@@ -99,7 +100,7 @@ export default function TrackOrderPage() {
       </form>
 
       {order && (
-        <div className="admin-card mt-6 space-y-3">
+        <div className="track-order-result admin-card mt-6 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-mono text-sm text-offwhite">{order.order_number}</h2>
             <span className="rounded-full bg-charcoal-700 px-3 py-1 text-xs text-offwhite">

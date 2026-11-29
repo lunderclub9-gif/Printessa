@@ -67,10 +67,10 @@ export default function CategoryPage() {
   if (!category) return <div className="mx-auto max-w-7xl px-4 py-24 text-center"><Package className="mx-auto mb-4 h-12 w-12 text-charcoal-500" /><h1 className="text-xl font-semibold text-offwhite">Catégorie introuvable</h1><Link to="/boutique/produits" className="btn-primary mt-6"><ArrowLeft className="h-4 w-4" />Retour à la boutique</Link></div>
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="category-page mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Link to="/boutique/produits" className="btn-ghost mb-6"><ArrowLeft className="h-4 w-4" />Toutes les catégories</Link>
-      <header className="mb-8"><p className="text-xs font-semibold uppercase tracking-widest text-brand-red">Catégorie</p><h1 className="mt-2 text-3xl font-bold text-offwhite">{category.name}</h1>{category.description && <p className="mt-3 max-w-3xl text-sm leading-relaxed text-charcoal-300">{category.description}</p>}</header>
-      {products.length === 0 ? <div className="card py-16 text-center"><Package className="mx-auto mb-4 h-12 w-12 text-charcoal-500" /><p className="text-charcoal-400">Aucun produit publié dans cette catégorie.</p></div> : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{products.map((product) => { const image = product.product_images?.find((item) => item.is_primary)?.image_url ?? product.product_images?.[0]?.image_url; return <ProductCard key={product.id} product={product} imageUrl={image} /> })}</div>}
+      <header className="category-heading"><p className="catalog-eyebrow"><span /> COLLECTION LUNDER · CATÉGORIE</p><h1>{category.name}<span>.</span></h1>{category.description && <p>{category.description}</p>}<div className="category-heading__meta"><span>{products.length.toString().padStart(2, "0")} CRÉATION{products.length > 1 ? "S" : ""}</span><span>DESIGN · PRINT · CREATE</span></div></header>
+      {products.length === 0 ? <div className="card py-16 text-center"><Package className="mx-auto mb-4 h-12 w-12 text-charcoal-500" /><p className="text-charcoal-400">Aucun produit publié dans cette catégorie.</p></div> : <div className="catalog-grid">{products.map((product) => { const image = product.product_images?.find((item) => item.is_primary)?.image_url ?? product.product_images?.[0]?.image_url; return <ProductCard key={product.id} product={product} imageUrl={image} /> })}</div>}
     </div>
   )
 }

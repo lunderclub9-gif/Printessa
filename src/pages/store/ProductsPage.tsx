@@ -106,9 +106,22 @@ export default function ProductsPage() {
     }
   }
 
+  const activeCategoryName = categories.find((category) => category.id === activeCategory)?.name
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="mb-6 text-3xl font-bold text-offwhite">Boutique</h1>
+    <div className="catalog-page mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <header className="catalog-heading">
+        <div>
+          <p className="catalog-eyebrow"><span /> COLLECTION LUNDER · 3D PRINTED</p>
+          <h1>La boutique<span>.</span></h1>
+          <p className="catalog-intro">Des créations pensées avec précision, fabriquées avec passion. Trouvez la pièce qui vous ressemble.</p>
+        </div>
+        <div className="catalog-index" aria-hidden="true">
+          <span>COLLECTION</span>
+          <strong>01</strong>
+          <span>OBJETS · DESIGN · 3D</span>
+        </div>
+      </header>
 
       {categoriesFailed && (
         <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-red/30 bg-brand-red/10 px-4 py-3 text-sm text-brand-red-light">
@@ -119,78 +132,100 @@ export default function ProductsPage() {
         </div>
       )}
 
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative max-w-sm flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-charcoal-400" />
-          <input
-            type="text"
-            placeholder="Rechercher un produit..."
-            value={search}
-            onChange={(e) => {
-              const value = e.target.value
-              setSearch(value)
-              const next = new URLSearchParams(searchParams)
-              if (value.trim()) next.set('q', value)
-              else next.delete('q')
-              setSearchParams(next, { replace: true })
-            }}
-            className="input-field pl-10"
-            aria-label="Rechercher un produit"
-          />
+      <section className="catalog-controls" aria-label="Recherche et filtres du catalogue">
+        <div className="catalog-toolbar">
+          <label className="catalog-search">
+            <Search className="h-4 w-4" aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Rechercher une création..."
+              value={search}
+              onChange={(e) => {
+                const value = e.target.value
+                setSearch(value)
+                const next = new URLSearchParams(searchParams)
+                if (value.trim()) next.set('q', value)
+                else next.delete('q')
+                setSearchParams(next, { replace: true })
+              }}
+              aria-label="Rechercher un produit"
+            />
+            <span className="catalog-search-shortcut" aria-hidden="true">⌕</span>
+          </label>
+          <div className="catalog-result-count" aria-live="polite">
+            <strong>{loading ? '—' : products.length.toString().padStart(2, '0')}</strong>
+            <span>{products.length === 1 ? 'CRÉATION' : 'CRÉATIONS'}</span>
+          </div>
         </div>
-      </div>
+
+        {categories.length > 0 && (
+          <div className="catalog-filters" aria-label="Filtrer par catégorie">
+            <button type="button"
+              onClick={() => applyCategoryFilter('')}
+              aria-pressed={!activeCategory}
+              className={`catalog-filter ${!activeCategory ? 'is-active' : ''}`}
+            >
+              Toutes les créations
+            </button>
+            {categories.map((cat) => (
+              <button type="button"
+                key={cat.id}
+                onClick={() => applyCategoryFilter(cat.id)}
+                aria-pressed={activeCategory === cat.id}
+                className={`catalog-filter ${activeCategory === cat.id ? 'is-active' : ''}`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+        )}
+        {activeCategoryName && <p className="catalog-active-filter">Filtre actif : <strong>{activeCategoryName}</strong></p>}
+      </section>
 
       {categories.length > 0 && (
-        <div className="mb-6 flex flex-wrap gap-2">
-          <button type="button"
-            onClick={() => applyCategoryFilter('')}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-              !activeCategory ? 'bg-brand-red text-white' : 'bg-charcoal-800 text-charcoal-300 hover:text-offwhite'
-            }`}
-          >
-            Toutes
-          </button>
-          {categories.map((cat) => (
-            <button type="button"
-              key={cat.id}
-              onClick={() => applyCategoryFilter(cat.id)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                activeCategory === cat.id ? 'bg-brand-red text-white' : 'bg-charcoal-800 text-charcoal-300 hover:text-offwhite'
-              }`}
-            >
-              {cat.name}
-            </button>
+        <nav aria-label="Pages des catégories" className="catalog-category-links">
+          {categories.map((category) => (
+            <Link key={category.id} to={`/boutique/categories/${category.slug}`}>
+              {category.name}<span aria-hidden="true">↗</span>
+            </Link>
           ))}
-        </div>
+        </nav>
       )}
 
-      {categories.length > 0 && <nav aria-label="Pages des catégories" className="mb-6 flex flex-wrap gap-x-4 gap-y-2 text-xs text-charcoal-400">{categories.map((category) => <Link key={category.id} to={`/boutique/categories/${category.slug}`} className="underline-offset-4 hover:text-brand-red hover:underline">{category.name}</Link>)}</nav>}
-
       {loading ? (
-        <div className="flex items-center justify-center py-16" aria-busy="true">
-          <Package className="h-8 w-8 animate-pulse text-charcoal-500" />
+        <div className="products-loading" aria-busy="true">
+          <Package className="h-8 w-8 animate-pulse text-brand-red" />
+          <span>Les créations prennent forme…</span>
         </div>
       ) : failed ? (
-        <div className="card py-16 text-center" role="alert">
-          <AlertTriangle className="mx-auto mb-4 h-12 w-12 text-brand-red" />
-          <p className="text-charcoal-300">Impossible de charger les produits.</p>
+        <div className="catalog-empty" role="alert">
+          <AlertTriangle className="mx-auto mb-4 h-10 w-10 text-brand-red" />
+          <h2>Le catalogue est momentanément indisponible.</h2>
+          <p>Vérifiez votre connexion puis réessayez.</p>
           <button type="button" onClick={() => void loadProducts()} className="btn-ghost mx-auto mt-4">
-            <RefreshCw className="h-4 w-4" />
-            Réessayer
+            <RefreshCw className="h-4 w-4" /> Réessayer
           </button>
         </div>
       ) : products.length === 0 ? (
-        <div className="card text-center py-16">
-          <Package className="mx-auto mb-4 h-12 w-12 text-charcoal-500" />
-          <p className="text-charcoal-400">Aucun produit trouvé.</p>
+        <div className="catalog-empty">
+          <Package className="mx-auto mb-4 h-10 w-10 text-charcoal-500" />
+          <h2>Aucune création pour le moment.</h2>
+          <p>{search ? 'Essayez un autre terme ou retirez les filtres.' : 'De nouvelles pièces arrivent bientôt dans le studio.'}</p>
+          {(search || activeCategory) && (
+            <button type="button" onClick={() => { setSearch(''); setActiveCategory(''); setSearchParams({}, { replace: true }) }} className="btn-secondary mt-5">
+              Effacer les filtres
+            </button>
+          )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="catalog-grid">
           {products.map((p) => (
             <ProductCard key={p.id} product={p} imageUrl={primaryImage(p)} />
           ))}
         </div>
       )}
+      <div className="catalog-footnote"><span /> DESIGN · PRINT · CREATE <span /> FABRIQUÉ EN ALGÉRIE</div>
     </div>
   )
+
 }

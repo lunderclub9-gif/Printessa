@@ -44,7 +44,7 @@ Combine:
 - Surfaces: layered charcoal panels, subtle borders and soft studio highlights.
 - Avoid: generic neon cyberpunk, excessive glassmorphism, overuse of red, random gradients, noisy card borders and decorative UI that competes with products.
 
-**Brand integrity:** Printessa must be the customer-facing identity. Audit visible storefront copy, page titles, metadata, alt text, favicon references and leftover LUNDER naming. Do not blindly replace historical database identifiers, migration names, internal audit records or compatibility strings. Dynamic owner-configured branding must remain authoritative wherever the app already supports it.
+**Brand integrity:** Printessa must be the customer-facing identity. Audit visible storefront copy, page titles, metadata, alt text, favicon references and leftover LUNDER naming. Do not blindly replace historical database identifiers, migration names, internal audit records or compatibility strings. Dynamic owner-configured branding must remain authoritative wherever the app already supports it. Per-product, per-category and store-level SEO overrides are data-owned and were not bulk-rewritten; review those values in the Printessa Supabase project before release. Do not connect or reuse the separate LUNDER production database.
 
 ## 3. Signature experience
 

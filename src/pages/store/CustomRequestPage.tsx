@@ -461,8 +461,10 @@ export default function CustomRequestPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-bold text-offwhite">Demande sur mesure</h1>
+    <div className="custom-request-page mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <p className="catalog-eyebrow"><span /> ATELIER LUNDER · PROJET PERSONNALISÉ</p>
+      <h1 className="custom-request-title">Votre idée.<br /><span>Notre atelier.</span></h1>
+      <p className="custom-request-lead">Chaque grande création commence par une idée.</p>
       <p className="mt-2 text-sm text-charcoal-400">
         Envoyez un exemple en photo ou en fichier si vous en avez un, puis expliquez la forme,
         les dimensions et les conditions souhaitées. Vous pouvez aussi envoyer votre demande sans
@@ -492,8 +494,8 @@ export default function CustomRequestPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-6">
-        <div className="admin-card">
+      <form onSubmit={handleSubmit} className="custom-request-form mt-6 space-y-6">
+        <div className="custom-request-panel admin-card">
           <h2 className="mb-4 text-lg font-semibold text-offwhite">Votre projet</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block sm:col-span-2">

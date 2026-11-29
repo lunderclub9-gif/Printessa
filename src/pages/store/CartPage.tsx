@@ -20,9 +20,9 @@ export default function CartPage() {
           </Link>
         </div>
       ) : (
-        <div className="cart-content space-y-6">
+        <div className="cart-content">
           {items.length > MAX_ORDER_LINES && (
-            <div role="alert" className="admin-feedback admin-feedback-error">
+            <div role="alert" className="cart-alert admin-feedback admin-feedback-error">
               Votre panier contient {items.length} références différentes. Une commande ne peut
               contenir que {MAX_ORDER_LINES} références. Retirez-en {items.length - MAX_ORDER_LINES}
               avant de continuer.

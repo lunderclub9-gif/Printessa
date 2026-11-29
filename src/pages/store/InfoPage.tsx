@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { setPageSeo } from '@/lib/seo'
 
 type Setting = { key: string; value: string | null }
 
@@ -56,6 +57,15 @@ export default function InfoPage() {
       active = false
     }
   }, [retry])
+
+  useEffect(() => {
+    setPageSeo({
+      title: 'Le studio | PRINTESSA · STUDIO 3D',
+      description: 'Découvrez l’approche Printessa, notre univers de création 3D et les moyens de contacter le studio pour votre projet.',
+      canonicalUrl: `${window.location.origin}/boutique/a-propos`,
+      type: 'website',
+    })
+  }, [])
 
   const socials = Object.keys(SOCIAL_LABELS)
     .map((key) => ({ key, label: SOCIAL_LABELS[key], url: safeSocialUrl(settings[key] ?? '') }))

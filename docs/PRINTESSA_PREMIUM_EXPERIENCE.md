@@ -151,7 +151,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 ### Phase 1 — identity and global design system
 - [~] Added the Printessa premium token layer and global storefront polish, plus checkout, cart, order journey and custom-request refinements; full token consolidation remains.
 - [ ] Consolidate repeated storefront styles where safe; avoid a risky full CSS rewrite.
-- [~] Applied header, brand mark, editorial footer feature and responsive refinements; full interaction and visual review remains.
+- [~] Applied header, brand mark, editorial footer feature and responsive refinements; mobile navigation now closes on Escape and route changes, returns focus to its toggle, and has a named navigation landmark. Full interaction and visual review remains.
 - [~] Rebranded confirmed customer-facing storefront labels, metadata and generated SEO defaults; per-product/category SEO overrides remain data-owned and need a final content review.
 - [x] Verify the current storefront's public contact/social settings remain untouched; no dynamic brand-name setting existed in the inspected layout.
 - [~] Added visible focus treatments, reduced-motion safeguards and touch-first mobile refinements; complete contrast, keyboard and device testing remains.
@@ -215,6 +215,10 @@ A phase is not complete just because the code was committed. Mark it `[x]` only 
 The redesign is ready for production review only when all required phases are complete, CI passes, the PR diff is reviewed, and a human can verify the deployment. Do not merge to `main` without explicit owner approval.
 
 ## 9. Change log
+
+### 2026-11-29 — mobile navigation keyboard behavior
+- The mobile menu now closes on Escape and after route changes; Escape returns keyboard focus to the menu toggle.
+- Added an explicit accessible name to the mobile navigation landmark. Desktop navigation and route destinations are unchanged.
 
 ### 2026-11-29 — checkout status announcements
 - Full GitHub Actions run `46211899667` passed after the product-gallery, cart and checkout refinements.

@@ -198,7 +198,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [ ] Review bundle size, image loading, layout shift and 3D loading.
 - [ ] Check keyboard-only navigation, reduced motion, contrast and responsive widths.
 - [ ] Perform regression review of admin and protected business workflows.
-- [!] GitHub Actions validation passed for catalogue-search commit `dbf5968456f43b88d6a68f85d9f761973f1e3050`. The latest product-lightbox accessibility commit `0f6890765e7a3ba12aefa4ed9c5a2c13b7deb185` also passed all GitHub Actions checks (run `46210764754`). Vercel preview failed for both the catalogue-search and lightbox commits; the connected Vercel integration returns 404 for the deployment and does not expose the Printessa project/logs.
+- [!] GitHub Actions passed for the latest creation-journey application batch (`3a2d5c6ab18419e1536642f3fbd2ca41df70e317`, CI run `46211032766`), including migration filename validation, dependency audit, lint, typecheck, unit tests and production build. Vercel preview still fails; the connected Vercel integration does not expose the Printessa project/build logs.
 - [ ] Prepare a PR with a clear summary, screenshots if available, test evidence and known limitations.
 
 ## 8. Definition of done

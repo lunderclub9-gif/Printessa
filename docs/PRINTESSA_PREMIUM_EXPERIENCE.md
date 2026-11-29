@@ -144,7 +144,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [x] Create isolated working branch from current main.
 - [x] Review existing product-improvement roadmap and identify protected behavior.
 - [x] Audit existing cinematic branch; it is divergent, so no direct merge/port was made.
-- [ ] Record baseline build, lint, typecheck and test results.
+- [x] Record baseline build, lint, typecheck and test results (GitHub Actions CI passed on the first implementation batch; rerun after the latest hero SVG commit).
 - [~] Map core storefront routes/components and existing visual system; detailed page-by-page audit continues.
 - [~] Replaced confirmed visible storefront brand references in core pages and generated SEO; full repository-wide reference audit remains.
 
@@ -157,7 +157,7 @@ Status meanings: `[ ]` not started · `[~]` in progress · `[x]` completed and v
 - [ ] Check contrast, keyboard focus, reduced motion and small screens.
 
 ### Phase 2 — cinematic homepage
-- [ ] Create a distinctive hero composition and concise French customer-facing message.
+- [~] Replaced the generic cube with a custom layered 3D-printed vessel sculpture in SVG; finish the remaining homepage composition and verify visual quality.
 - [ ] Make both primary journeys obvious and functional.
 - [ ] Upgrade manifesto, principles, capability panels and collection presentation.
 - [ ] Add refined section rhythm, reveal behavior and visual transitions.
@@ -216,6 +216,11 @@ The redesign is ready for production review only when all required phases are co
 
 ## 9. Change log
 
+### 2026-11-29 — signature hero sculpture
+- Replaced the generic cube artwork with an original lightweight SVG sculpture shaped as a 3D-printed vessel, including layered contour lines, studio highlights, material shading and a restrained shadow.
+- Updated the hero figure labels to reinforce Printessa's design-studio identity.
+- The SVG uses no external assets, new dependencies, WebGL or network requests.
+
 ### 2026-11-29 — first identity and design-system batch
 - Replaced confirmed LUNDER-facing labels in the homepage, shared store header, product cards, product detail, collection, category, cart, information, custom request, custom request status, order tracking and order confirmation views.
 - Updated static document metadata and generated SEO defaults / structured store naming to Printessa while retaining dynamic SEO settings and product-specific metadata overrides.
@@ -232,7 +237,15 @@ The redesign is ready for production review only when all required phases are co
 - Confirmed the repository already has an improvement roadmap; this document extends it with the agreed visual direction, protected boundaries, phase checklist and continuation protocol.
 - No application code, database schema, migration or production data changed in this kickoff step.
 
-## 10. Handoff / how to continue in a new conversation
+## 10. Current review and deployment notes
+
+- Draft PR: [#8 — Printessa premium cinematic storefront experience](https://github.com/lunderclub9-gif/Printessa/pull/8).
+- The first PR commit passed GitHub Actions: migration filename validation, npm audit security gate, ESLint, TypeScript typecheck, unit tests and production build.
+- A subsequent custom hero SVG commit was added after that successful run; CI must be checked again against the newest head before considering this batch validated.
+- Vercel's GitHub status for the first PR head reported a failed preview deployment. The available Vercel connector did not resolve the Printessa project/deployment under the linked team scope, so build logs could not be retrieved through the connected account. This is unresolved and must not be represented as a successful preview deployment.
+- Production `main` remains unchanged.
+
+## 11. Handoff / how to continue in a new conversation
 
 Read this file first, then inspect the current branch and latest commits before changing anything.
 

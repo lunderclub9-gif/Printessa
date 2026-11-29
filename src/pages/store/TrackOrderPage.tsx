@@ -71,7 +71,7 @@ export default function TrackOrderPage() {
             value={orderNumber}
             onChange={(event) => setOrderNumber(event.target.value)}
             className="input-field font-mono"
-            placeholder="LND-2026-00001"
+            placeholder="Votre numéro de commande"
           />
         </label>
         <label className="block">

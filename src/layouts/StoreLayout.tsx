@@ -189,8 +189,7 @@ export default function StoreLayout() {
           </form>
         )}
 
-        {mobileOpen && (
-          <nav id="store-mobile-navigation" className="border-t border-charcoal-400/10 bg-charcoal-900 px-4 py-3 md:hidden">
+        <nav id="store-mobile-navigation" hidden={!mobileOpen} className="border-t border-charcoal-400/10 bg-charcoal-900 px-4 py-3 md:hidden">
             <form onSubmit={submitSearch} className="mb-2" role="search">
               <input
                 type="search"
@@ -230,8 +229,7 @@ export default function StoreLayout() {
             >
               Suivre ma commande
             </NavLink>
-          </nav>
-        )}
+        </nav>
       </header>
 
       <main className="store-main min-h-[calc(100vh-4rem)]">

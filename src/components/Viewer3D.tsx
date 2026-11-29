@@ -36,6 +36,8 @@ const ModelViewer = 'model-viewer' as unknown as ComponentType<ModelViewerProps>
 export default function Viewer3D({ src, poster, alt }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<ModelViewerElement | null>(null)
+  const resetButtonRef = useRef<HTMLButtonElement>(null)
+  const fullscreenButtonRef = useRef<HTMLButtonElement>(null)
   const [inView, setInView] = useState(false)
   const [elementReady, setElementReady] = useState(false)
   const [modelStatus, setModelStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -99,14 +101,36 @@ export default function Viewer3D({ src, poster, alt }: Props) {
     }
   }, [elementReady, src, retryCount])
 
-  // 4. Échap quitte le plein écran.
+  // 4. Le plein écran reste utilisable au clavier et ne fait pas défiler la page derrière.
   useEffect(() => {
     if (!fullscreen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    fullscreenButtonRef.current?.focus()
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setFullscreen(false)
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setFullscreen(false)
+      } else if (event.key === 'Tab') {
+        const first = resetButtonRef.current
+        const last = fullscreenButtonRef.current
+        if (!first || !last) return
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault()
+          last.focus()
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault()
+          first.focus()
+        }
+      }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previousOverflow
+      fullscreenButtonRef.current?.focus()
+    }
   }, [fullscreen])
 
   const resetView = () => {
@@ -151,6 +175,9 @@ export default function Viewer3D({ src, poster, alt }: Props) {
   return (
     <div
       ref={containerRef}
+      role={fullscreen ? 'dialog' : undefined}
+      aria-modal={fullscreen ? true : undefined}
+      aria-label={fullscreen ? 'Visionneuse du modèle 3D en plein écran' : undefined}
       className={`viewer-3d-stage relative overflow-hidden rounded-xl border border-charcoal-400/15 bg-charcoal-800 ${
         fullscreen ? 'fixed inset-0 z-50 flex items-center justify-center' : ''
       }`}
@@ -183,6 +210,7 @@ export default function Viewer3D({ src, poster, alt }: Props) {
 
       <div className={`absolute right-3 flex gap-2 ${fullscreen ? 'bottom-6 right-6' : 'bottom-3'}`}>
         <button
+          ref={resetButtonRef}
           type="button"
           onClick={resetView}
           className="rounded-lg bg-charcoal-900/80 p-2 text-charcoal-200 backdrop-blur transition-colors hover:text-brand-red"
@@ -191,6 +219,7 @@ export default function Viewer3D({ src, poster, alt }: Props) {
           <RotateCcw className="h-4 w-4" />
         </button>
         <button
+          ref={fullscreenButtonRef}
           type="button"
           onClick={() => setFullscreen((value) => !value)}
           className="rounded-lg bg-charcoal-900/80 p-2 text-charcoal-200 backdrop-blur transition-colors hover:text-brand-red"

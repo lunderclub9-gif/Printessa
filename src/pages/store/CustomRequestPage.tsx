@@ -438,7 +438,7 @@ export default function CustomRequestPage() {
       <div className="mx-auto max-w-xl px-4 py-12 sm:px-6">
         <div className="customer-request-ticket rounded-xl border border-charcoal-400/20 bg-white p-5 text-slate-900 shadow-sm">
           <div className="text-center">
-            <p className="text-lg font-black tracking-widest">LUNDER 3D</p>
+            <p className="text-lg font-black tracking-widest">PRINTESSA</p>
             <p className="mt-1 text-xs text-slate-500">TICKET DE DEMANDE SUR MESURE</p>
             <p className="mt-3 text-sm font-semibold text-green-700">Demande bien enregistrée</p>
           </div>
@@ -462,7 +462,7 @@ export default function CustomRequestPage() {
 
   return (
     <div className="custom-request-page mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <p className="catalog-eyebrow"><span /> ATELIER LUNDER · PROJET PERSONNALISÉ</p>
+      <p className="catalog-eyebrow"><span /> ATELIER PRINTESSA · PROJET PERSONNALISÉ</p>
       <h1 className="custom-request-title">Votre idée.<br /><span>Notre atelier.</span></h1>
       <p className="custom-request-lead">Chaque grande création commence par une idée.</p>
       <p className="mt-2 text-sm text-charcoal-400">

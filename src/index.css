@@ -1673,3 +1673,125 @@
  .customer-order-ticket { padding:1rem !important; }
  .store-info-contact,.store-info-policy { padding:1rem !important; }
 }
+
+
+/* Experience layer v2 — subtle, tactile details with no animation dependency. */
+.store-reading-progress {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgb(245 245 245 / .035);
+}
+.store-reading-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #8f1522 0%, #e32636 58%, #ff9aa2 100%);
+  box-shadow: 0 0 12px rgb(227 38 54 / .55);
+  will-change: transform;
+}
+.store-back-to-top {
+  position: fixed;
+  z-index: 45;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / .17);
+  border-radius: 50%;
+  background: rgb(16 16 19 / .86);
+  color: #f5f5f5;
+  box-shadow: 0 12px 35px rgb(0 0 0 / .35), inset 0 1px rgb(255 255 255 / .06);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  animation: store-control-in 260ms cubic-bezier(.2,.7,.2,1) both;
+  transition: border-color 220ms ease, background 220ms ease, color 220ms ease, transform 220ms ease;
+}
+.store-back-to-top:hover {
+  transform: translateY(-3px);
+  border-color: rgb(227 38 54 / .7);
+  background: #e32636;
+  color: #fff;
+}
+.store-back-to-top:active { transform: translateY(-1px) scale(.96); }
+@keyframes store-control-in {
+  from { opacity: 0; transform: translateY(8px) scale(.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* A quiet architectural frame gives the hero scene a gallery-like finish. */
+.hero-scene::before {
+  position: absolute;
+  z-index: 0;
+  inset: 1rem 1.2rem;
+  border: 1px solid rgb(245 245 245 / .045);
+  content: "";
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, black, transparent 78%);
+}
+.hero-scene__inner,
+.hero-bottomline { position: relative; z-index: 1; }
+.hero-object__cube {
+  transition: filter 650ms cubic-bezier(.2,.7,.2,1);
+}
+.hero-object:hover .hero-object__cube {
+  filter: drop-shadow(0 36px 58px rgb(227 38 54 / .2)) drop-shadow(0 32px 45px rgb(0 0 0 / .5));
+}
+.hero-object__label {
+  padding: .48rem .62rem;
+  border: 1px solid rgb(245 245 245 / .07);
+  background: rgb(10 10 12 / .28);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.hero-button--primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero-button--primary::after {
+  position: absolute;
+  z-index: -1;
+  top: -40%;
+  bottom: -40%;
+  left: -55%;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .28), transparent);
+  content: "";
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 650ms cubic-bezier(.2,.7,.2,1);
+}
+.hero-button--primary:hover::after {
+  transform: translateX(520%) skewX(-18deg);
+}
+.principle-card {
+  transition: background 350ms ease;
+}
+.principle-card:hover {
+  background: linear-gradient(145deg, rgb(227 38 54 / .055), transparent 68%), #101013;
+}
+.capability-card__link:focus-visible,
+.product-card:focus-visible {
+  outline: 2px solid #f05260;
+  outline-offset: 4px;
+}
+@media (max-width: 680px) {
+  .hero-scene::before { inset: .65rem; }
+  .hero-object__label { padding: .38rem .48rem; font-size: .48rem; }
+  .store-back-to-top { right: max(.85rem, env(safe-area-inset-right)); bottom: max(.85rem, env(safe-area-inset-bottom)); width: 2.8rem; height: 2.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .store-back-to-top { animation: none !important; transition: none !important; }
+  .store-back-to-top:hover,.store-back-to-top:active { transform: none !important; }
+  .hero-button--primary::after { display: none; }
+  .hero-object:hover .hero-object__cube { filter: none; }
+}
